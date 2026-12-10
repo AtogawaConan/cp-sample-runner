@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Generated sample cache
+settings/samples/
+settings/problem_url.txt
+
+# Local backups
+backups/
+*.bak
+*.backup
+
+# Windows metadata
+*:Zone.Identifier
