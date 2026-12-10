@@ -132,7 +132,7 @@ sudo apt update
 ### 4-2. Git・g++・Python・pipx をインストールする
 
 ```bash
-sudo apt install -y git g++ python3 python3-pip pipx
+sudo apt install -y git g++ python3 python3-pip python3-venv pipx
 ```
 
 途中で Ubuntu のパスワードを求められたら、最初に設定した Ubuntu のパスワードを入力します。
@@ -261,7 +261,7 @@ int main() {
     int a, b;
     cin >> a >> b;
 
-    cout << (a * b % 2 == 0 ? "Even" : "Odd") << '\\n';
+    cout << (a * b % 2 == 0 ? "Even" : "Odd") << '\n';
 }
 ```
 
@@ -288,11 +288,10 @@ run
 すべてのサンプルで正しい出力になれば、次のように AC と表示されます。
 
 ```text
-[1/3] AC
-[2/3] AC
-[3/3] AC
+[1/2] AC
+[2/2] AC
 
-結果: 3/3 AC
+結果: 2/2 AC
 ```
 
 ※表示されるサンプル数は問題によって異なります。
@@ -461,11 +460,16 @@ cp-sample-runner/
 開発時のテストには pytest が必要です。プロジェクトのルートで実行してください。
 
 ```bash
-python3 -m pip install --user pytest
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install pytest
 bash scripts/test_all.sh
 ```
 
-環境によってはシステム Python への直接インストールが制限されることがあります。その場合は Python の仮想環境を作成して pytest をインストールしてください。
+Ubuntu 24.04 などでは、システム Python への直接インストールが制限されます。上記のように仮想環境を作ってから pytest をインストールしてください。終了後は `deactivate` で仮想環境を抜けられます。
+
+GitHub Actions でも Ubuntu 24.04 のクリーン環境で、自動テスト・インストーラー・AtCoder のサンプル実行を確認します。
 
 ### 対応サイトについて
 
