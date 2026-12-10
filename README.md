@@ -151,6 +151,12 @@ pipx ensurepath
 pipx install online-judge-tools
 ```
 
+Python 3.12 以降では、`online-judge-tools` が必要とする `distutils` が標準ライブラリから削除されています。互換用の `setuptools` も同じ環境に追加してください。
+
+```bash
+pipx inject online-judge-tools 'setuptools<82'
+```
+
 インストールできたか確認します。
 
 ```bash
@@ -383,9 +389,10 @@ source ~/.bashrc
 
 ```bash
 pipx install online-judge-tools
+pipx inject online-judge-tools 'setuptools<82'
 ```
 
-実行後、Ubuntu のターミナルを開き直して `oj --version` を確認してください。
+Python 3.12 以降では `setuptools` の互換機能が必要です。実行後、Ubuntu のターミナルを開き直して `oj --version` を確認してください。
 
 ### `g++: command not found` と表示される
 
