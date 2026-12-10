@@ -138,9 +138,16 @@ def main() -> int:
             samples = load_manual_samples(root)
         else:
             url = load_problem_url(root, args.url)
-            # 通常の取得ログは隠し、エラーは外側で表示する
-            with redirect_stdout(io.StringIO()):
-                samples = fetch_samples(url, force=args.force)
+            # 通常の取得ログは隠すが、失敗時は詳細を表示する
+            fetch_log = io.StringIO()
+            try:
+                with redirect_stdout(fetch_log):
+                    samples = fetch_samples(url, force=args.force)
+            except (RuntimeError, OSError):
+                details = fetch_log.getvalue().strip()
+                if details:
+                    print(details)
+                raise
 
         
         with tempfile.TemporaryDirectory(prefix="cpp_judge_") as temp:
