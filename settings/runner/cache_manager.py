@@ -18,8 +18,10 @@ def delete_cache(root: Path, url: str, confirm: Callable[[], bool]) -> str:
         metadata = json.loads((cache_dir / "metadata.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         raise RuntimeError("メタデータを確認できないため削除しません。")
-    if not isinstance(metadata, dict) or metadata.get("url") != url:
-        raise RuntimeError("URLまたはメタデータが一致しないため削除しません。")
+    if not isinstance(metadata, dict):
+        raise RuntimeError("メタデータの形式が不正なため削除しません。")
+    if metadata.get("url") != url:
+        raise RuntimeError("URLが一致しないため削除しません。")
     if not confirm():
         return "cancelled"
     shutil.rmtree(cache_dir)
