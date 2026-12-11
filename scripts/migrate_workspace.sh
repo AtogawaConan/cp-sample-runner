@@ -31,11 +31,6 @@ if [[ -d "$SOURCE_LIBRARY_ROOT/settings/manual_samples" ]]; then
   echo "[OK] 手動テストケースをコピーしました。"
 fi
 
-if [[ -f "$SOURCE_LIBRARY_ROOT/settings/problem_url.txt" && ! -e "$DEST_ROOT/atcoder/problem_url.txt" ]]; then
-  cp "$SOURCE_LIBRARY_ROOT/settings/problem_url.txt" "$DEST_ROOT/atcoder/problem_url.txt"
-  echo "[OK] 登録済み問題 URL をコピーしました。"
-fi
-
 cat > "$DEST_ROOT/atcoder/.gitignore" <<'EOF'
 problem_url.txt
 testcase/samples/
