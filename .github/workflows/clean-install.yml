@@ -46,7 +46,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/competitiveprograming/my_library"
           cat > "$RUNNER_TEMP/competitiveprograming/my_library/tiny.hpp" <<'CPP'
           #pragma once
-          inline int twice(int x) { return x * 2; }
+          inline bool is_even_product(int a, int b) { return (a * b) % 2 == 0; }
           CPP
           cat > "$RUNNER_TEMP/competitiveprograming/atcoder/practice.cpp" <<'CPP'
           #include <bits/stdc++.h>
@@ -55,7 +55,7 @@ jobs:
           int main() {
               int a, b;
               cin >> a >> b;
-              cout << (twice(a) == b ? "Even" : "Odd") << '\n';
+              cout << (is_even_product(a, b) ? "Even" : "Odd") << '\n';
           }
           CPP
           cd "$RUNNER_TEMP/competitiveprograming/atcoder"
