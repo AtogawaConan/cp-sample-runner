@@ -135,6 +135,7 @@ def _save_samples(
 
 
 def fetch_samples(
+    root: Path,
     url: str,
     force: bool = False,
 ) -> list[tuple[str, str]]:
@@ -147,7 +148,7 @@ def fetch_samples(
             "手動サンプルを用意して runm で実行してください。"
         )
 
-    root = Path(__file__).resolve().parents[2]
+    root = root.resolve()
     cache_dir = get_sample_cache_dir(root, url)
 
     if not force:

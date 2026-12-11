@@ -51,7 +51,7 @@ def test_unsupported_site():
 )
 def test_cache_directory(url, expected_parts):
     cache_dir = get_sample_cache_dir(ROOT, url)
-    relative_parts = cache_dir.relative_to(ROOT / "settings" / "samples").parts
+    relative_parts = cache_dir.relative_to(ROOT / "testcase" / "samples").parts
 
     assert relative_parts == expected_parts
 
