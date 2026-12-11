@@ -61,3 +61,6 @@ jobs:
           cd "$RUNNER_TEMP/competitiveprograming/atcoder"
           prob https://atcoder.jp/contests/abc086/tasks/abc086_a
           run
+          printf '3 4\n' > testcase/manual/sample-1.in
+          printf 'Even\n' > testcase/manual/sample-1.out
+          runm
