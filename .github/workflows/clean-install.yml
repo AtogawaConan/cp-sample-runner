@@ -9,7 +9,7 @@ jobs:
   ubuntu-2404:
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out repository
+      - name: Check out tool repository
         uses: actions/checkout@v4
 
       - name: Install system dependencies
@@ -21,42 +21,43 @@ jobs:
         run: |
           pipx ensurepath
           pipx install online-judge-tools
-          # online-judge-tools 11.5.1 imports distutils, removed from Python 3.12.
           pipx inject online-judge-tools 'setuptools<82'
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Create isolated Python environment for tests
+      - name: Run Python tests
         run: |
           python3 -m venv .venv
           . .venv/bin/activate
           python -m pip install --upgrade pip
-          python -m pip install pytest
-
-      - name: Run automated tests
-        run: |
-          . .venv/bin/activate
+          python -m pip install -r requirements.txt
           bash scripts/test_all.sh
 
-      - name: Test installer and command wrappers
+      - name: Install command wrappers
         run: |
           bash install.sh
-          export PATH="$HOME/.local/bin:$PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           for cmd in prob run runm runf showcache listcache deletecache; do
-            command -v "$cmd"
+            test -x "$HOME/.local/bin/$cmd"
           done
 
-      - name: Test a real AtCoder sample from a clean install
+      - name: Test isolated workspace, library include and AtCoder sample
         run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          cat > sr/pr.cpp <<'CPP'
+          mkdir -p "$RUNNER_TEMP/competitiveprograming/atcoder/testcase/manual"
+          mkdir -p "$RUNNER_TEMP/competitiveprograming/my_library"
+          cat > "$RUNNER_TEMP/competitiveprograming/my_library/tiny.hpp" <<'CPP'
+          #pragma once
+          inline int twice(int x) { return x * 2; }
+          CPP
+          cat > "$RUNNER_TEMP/competitiveprograming/atcoder/practice.cpp" <<'CPP'
           #include <bits/stdc++.h>
+          #include "tiny.hpp"
           using namespace std;
-
           int main() {
               int a, b;
               cin >> a >> b;
-              cout << (a * b % 2 == 0 ? "Even" : "Odd") << '\n';
+              cout << (twice(a) == b ? "Even" : "Odd") << '\n';
           }
           CPP
+          cd "$RUNNER_TEMP/competitiveprograming/atcoder"
           prob https://atcoder.jp/contests/abc086/tasks/abc086_a
           run
