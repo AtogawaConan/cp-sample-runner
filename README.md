@@ -63,9 +63,11 @@ source ~/.bashrc
 ## 4. 最初のテスト
 
 ~~~bash
-cd ~/competitiveprograming/atcoder
+cd ~/competitiveprograming
 code .
 ~~~
+
+VS Code では atcoder だけでなく、competitiveprograming フォルダー全体を開きます。これにより atcoder / my_library / CPSampleRunner の3つがエクスプローラーに並んで表示されます。普段コードを書くファイルは atcoder/practice.cpp です。
 
 practice.cpp を作り、次のコードを保存します。
 
@@ -82,9 +84,12 @@ int main() {
 問題 URL を登録して実行します。
 
 ~~~bash
-prob https://atcoder.jp/contests/abc086/tasks/abc086_a
+cd ~/competitiveprograming/atcoder
+prob https://atcoder.jp/contests/abc342/tasks/abc342_b
 run
 ~~~
+
+この URL は ABC342 B の問題 URL です。別の問題を解くときは、その問題の URL に置き換えて prob を実行してください。
 
 初回は公式サンプルを取得し、testcase/samples に保存します。2回目以降は保存済みキャッシュを使います。
 
@@ -202,16 +207,28 @@ GitHub Actions では Ubuntu 24.04 のクリーン環境で自動テスト、イ
 
 ## 11. 既存環境からの移行
 
-以前の構成で CPSampleRunner 内に my_library や sr/pr.cpp を置いていた場合は、新しいフォルダー構成へコピーできます。コピー元は削除せず、既存ファイルも上書きしません。
+以前の構成から移行するときは、旧フォルダー内の解答コード・自作ライブラリ・手動テストケースを新しい場所へコピーします。コピー元は削除せず、既存ファイルも上書きしません。
 
-新しい構成の CPSampleRunner を clone した後、次のように実行します。第1引数は旧ツールフォルダー、第2引数は旧解答コードのフォルダーです。
+たとえば、旧環境が ~/atcoder/AtCoder にある場合は、次のように実行します。
 
 ~~~bash
 cd ~/competitiveprograming/CPSampleRunner
-bash scripts/migrate_workspace.sh ~/atcoder/AtCoder-project-complete ~/atcoder/AtCoder
+bash scripts/migrate_workspace.sh ~/atcoder/AtCoder ~/atcoder/AtCoder
 ~~~
 
-この例では、旧ツール内の my_library と手動サンプルを新しい兄弟フォルダーへコピーし、旧解答フォルダーの sr/pr.cpp を atcoder/practice.cpp にコピーします。既に移行先ファイルがある場合は上書きしません。
+第1引数は自作ライブラリと手動テストケースのコピー元、第2引数は解答コード sr/pr.cpp のコピー元です。移行先に practice.cpp が既にある場合は上書きしません。自作ライブラリも既存ファイルを上書きせずにコピーします。
+
+手動で移行する場合は、次のようにコピーできます。
+
+~~~bash
+mkdir -p ~/competitiveprograming/atcoder/testcase/manual
+mkdir -p ~/competitiveprograming/my_library
+cp ~/atcoder/AtCoder/sr/pr.cpp ~/competitiveprograming/atcoder/practice.cpp
+cp -an ~/atcoder/AtCoder/my_library/. ~/competitiveprograming/my_library/
+cp -an ~/atcoder/AtCoder/settings/manual_samples/. ~/competitiveprograming/atcoder/testcase/manual/
+~~~
+
+上記の cp は practice.cpp が既にある場合には実行前に確認してください。旧フォルダーは新しい環境の動作確認が終わるまで残してください。
 
 コピー後に次を実行して確認します。
 
