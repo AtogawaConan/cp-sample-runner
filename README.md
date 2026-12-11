@@ -199,6 +199,29 @@ GitHub Actions では Ubuntu 24.04 のクリーン環境で自動テスト、イ
 - インタラクティブ問題や特殊ジャッジ問題には対応していません。
 - Python 3.10 以上、g++、online-judge-tools が必要です。
 
+
+## 11. 既存環境からの移行
+
+以前の構成で CPSampleRunner 内に my_library や sr/pr.cpp を置いていた場合は、新しいフォルダー構成へコピーできます。コピー元は削除せず、既存ファイルも上書きしません。
+
+新しい構成の CPSampleRunner を clone した後、次のように実行します。第1引数は旧ツールフォルダー、第2引数は旧解答コードのフォルダーです。
+
+~~~bash
+cd ~/competitiveprograming/CPSampleRunner
+bash scripts/migrate_workspace.sh ~/atcoder/AtCoder-project-complete ~/atcoder/AtCoder
+~~~
+
+この例では、旧ツール内の my_library と手動サンプルを新しい兄弟フォルダーへコピーし、旧解答フォルダーの sr/pr.cpp を atcoder/practice.cpp にコピーします。既に移行先ファイルがある場合は上書きしません。
+
+コピー後に次を実行して確認します。
+
+~~~bash
+cd ~/competitiveprograming/atcoder
+run
+~~~
+
+問題なく動くことを確認するまで、旧フォルダーは削除しないでください。
+
 ## License
 
 MIT
