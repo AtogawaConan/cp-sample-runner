@@ -73,7 +73,7 @@ def test_delete_cache_missing(tmp_path):
 def test_delete_cache_wrong_url(tmp_path):
     cache_dir = create_cache(tmp_path)
 
-    with pytest.raises(RuntimeError, match="URLまたはメタデータ"):
+    with pytest.raises(RuntimeError, match="URLが一致"):
         delete_cache(
             tmp_path,
             URL + "?different",
