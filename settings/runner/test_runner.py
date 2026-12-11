@@ -13,15 +13,11 @@ from formatter import is_same_output, show_difference
 from explainer import explain_compile_error, explain_runtime_error
 
 
-def find_root() -> Path:
-    return Path(__file__).resolve().parents[2]
-
-
 def load_problem_url(root: Path, explicit_url: str | None) -> str:
     if explicit_url:
         return explicit_url.strip()
 
-    path = root / "settings" / "problem_url.txt"
+    path = root / "problem_url.txt"
     if not path.exists():
         raise RuntimeError(f"URLファイルがありません: {path}")
 
@@ -49,6 +45,7 @@ def compile_cpp(source: Path, executable: Path) -> None:
         "-Wshadow",
         "-fsanitize=address,undefined",
         "-fno-omit-frame-pointer",
+        "-I", str(source.parent.parent / "my_library"),
         str(source),
         "-o",
         str(executable),
@@ -112,6 +109,7 @@ def run_one(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("source", nargs="?", help="C++ソースファイル")
+    parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--url", help="問題URL")
     parser.add_argument("--timeout", type=float, default=3.0)
     parser.add_argument("--manual", action="store_true")
@@ -122,11 +120,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    root = find_root()
+    root = args.workspace.expanduser().resolve()
     source = (
-        Path(args.source).expanduser().resolve()
+        (root / args.source).resolve()
         if args.source
-        else root / "sr" / "pr.cpp"
+        else root / "practice.cpp"
     )
 
     if not source.is_file():
@@ -142,7 +140,7 @@ def main() -> int:
             fetch_log = io.StringIO()
             try:
                 with redirect_stdout(fetch_log):
-                    samples = fetch_samples(url, force=args.force)
+                    samples = fetch_samples(root, url, force=args.force)
             except (RuntimeError, OSError):
                 details = fetch_log.getvalue().strip()
                 if details:
