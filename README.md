@@ -2,122 +2,126 @@
 
 C++ の競技プログラミング用サンプルテストツールです。AtCoder などの問題 URL を登録し、公式サンプルの取得・コンパイル・実行・出力比較を行います。
 
-## 目標のフォルダー構成
+## フォルダー構成
 
-このツール本体と、普段コードを書く場所は完全に分離します。
+このプロジェクトでは、**解答を書く場所・自作ライブラリ・テストツール本体を分離**します。
 
-~~~text
+```text
 competitiveprograming/
 ├── atcoder/
-│   ├── practice.cpp
-│   ├── problem_url.txt
+│   ├── practice.cpp       # 普段、問題を解くために編集するファイル
+│   ├── problem_url.txt    # prob コマンドが作成・更新する問題 URL
 │   └── testcase/
-│       ├── samples/
-│       └── manual/
-├── my_library/
-└── CPSampleRunner/
+│       ├── samples/       # 公式サンプル（自動取得・キャッシュ）
+│       └── manual/        # 自分で作ったテストケース
+├── my_library/            # 自作 C++ ライブラリ（問題をまたいで使う）
+└── CPSampleRunner/        # このツール本体。通常ここでは解答を書かない
     ├── cli.py
     ├── install.sh
     ├── settings/
     ├── tests/
     └── README.md
-~~~
+```
 
-prob や run は、コマンドを実行した現在のフォルダーを作業場所として扱います。通常は competitiveprograming/atcoder に移動してから使ってください。ツールのインストール先を作業場所として誤認しません。
+- 解答コードは基本的に `atcoder/practice.cpp` だけを使います。問題ごとのフォルダーを作る必要はありません。
+- `my_library` は `atcoder` と同じ階層に置き、複数の問題から共通して使います。
+- `CPSampleRunner` はテストツールの管理用です。解答コードや手動テストケースを置く場所ではありません。
+- `prob` や `run` は、コマンドを実行したときの現在のフォルダーを作業場所として扱います。通常は `~/competitiveprograming/atcoder` で実行してください。
 
 ## 1. 必要な環境
 
-想定環境は Windows + WSL2 + Ubuntu + VS Code です。Ubuntu で以下を準備します。
+想定環境は Windows + WSL2 + Ubuntu + VS Code です。Ubuntu のターミナルで以下を実行します。
 
-~~~bash
+```bash
 sudo apt update
 sudo apt install -y git g++ python3 python3-venv pipx
 pipx ensurepath
-~~~
+```
 
-Ubuntu のターミナルを閉じて開き直し、online-judge-tools を入れます。
+Ubuntu のターミナルを閉じて開き直し、online-judge-tools をインストールします。
 
-~~~bash
+```bash
 pipx install online-judge-tools
 pipx inject online-judge-tools 'setuptools<82'
-~~~
+```
 
 ## 2. フォルダーを作ってツールを取得
 
-~~~bash
-mkdir -p ~/competitiveprograming/{atcoder/testcase/manual,my_library}
+```bash
+mkdir -p ~/competitiveprograming/atcoder/testcase/{samples,manual}
+mkdir -p ~/competitiveprograming/my_library
 cd ~/competitiveprograming
 git clone https://github.com/AtogawaConan/cp-sample-runner.git CPSampleRunner
-~~~
+```
 
 ## 3. ツールをインストール
 
-~~~bash
+```bash
 cd ~/competitiveprograming/CPSampleRunner
 bash install.sh
 source ~/.bashrc
-~~~
+```
 
-コマンドは ~/.local/bin に登録されます。ツール本体の場所だけを記録し、作業場所は固定しません。
+コマンドは `~/.local/bin` に登録されます。ツール本体の場所と、解答・テストケースを置く作業場所は別々に管理されます。
 
-## 4. 最初のテスト
+## 4. VS Code で開く
 
-~~~bash
+```bash
 cd ~/competitiveprograming
 code .
-~~~
+```
 
-VS Code では atcoder だけでなく、competitiveprograming フォルダー全体を開きます。これにより atcoder / my_library / CPSampleRunner の3つがエクスプローラーに並んで表示されます。普段コードを書くファイルは atcoder/practice.cpp です。
+**必ず `competitiveprograming` フォルダー全体を開いてください。** `atcoder` だけを開くと、兄弟フォルダーの `my_library` と `CPSampleRunner` がエクスプローラーに表示されません。
 
-practice.cpp を作り、次のコードを保存します。
+普段編集するファイルは `atcoder/practice.cpp` です。問題を解くたびに、このファイルの中身を書き換えて使います。
 
-~~~cpp
-#include <bits/stdc++.h>
-using namespace std;
-int main() {
-    int a, b;
-    cin >> a >> b;
-    cout << (a * b % 2 == 0 ? "Even" : "Odd") << '\n';
-}
-~~~
+## 5. 問題 URL を登録してテスト
 
-問題 URL を登録して実行します。
+まず、`practice.cpp` に解答コードを書いて保存します。その後、Ubuntu のターミナルで次のように実行します。
 
-~~~bash
+```bash
 cd ~/competitiveprograming/atcoder
 prob https://atcoder.jp/contests/abc342/tasks/abc342_b
 run
-~~~
+```
 
-この URL は ABC342 B の問題 URL です。別の問題を解くときは、その問題の URL に置き換えて prob を実行してください。
+上の URL は ABC342 B の例です。別の問題を解く場合は、その問題の URL に置き換えてください。
 
-初回は公式サンプルを取得し、testcase/samples に保存します。2回目以降は保存済みキャッシュを使います。
+- `prob URL`：問題 URL を `problem_url.txt` に登録します。
+- `run`：`practice.cpp` をコンパイルし、公式サンプルでテストします。
+- 初回は公式サンプルを取得して `testcase/samples` に保存します。次回以降は保存済みのサンプルを利用します。
 
-## 5. 自作ライブラリを使う
+## 6. 自作ライブラリを使う
 
-my_library は atcoder の兄弟フォルダーです。コンパイル時に自動でインクルードパスへ追加されるため、次のように書けます。
+自作ライブラリは `~/competitiveprograming/my_library` に保存します。コンパイル時にこのフォルダーもインクルードパスへ追加されるため、ヘッダーファイルをインクルードして利用できます。
 
-~~~text
+例：
+
+```text
 competitiveprograming/
-├── atcoder/practice.cpp
-└── my_library/math.hpp
-~~~
+├── atcoder/
+│   └── practice.cpp
+└── my_library/
+    └── math.hpp
+```
 
-practice.cpp:
+`practice.cpp`：
 
-~~~cpp
+```cpp
 #include <bits/stdc++.h>
 #include "math.hpp"
 using namespace std;
+
 int main() {
-    cout << my_gcd(12, 18) << '\n';
+    cout << my_gcd(12, 18) << '\\n';
 }
-~~~
+```
 
-my_library/math.hpp:
+`my_library/math.hpp`：
 
-~~~cpp
+```cpp
 #pragma once
+
 inline int my_gcd(int a, int b) {
     while (b) {
         int r = a % b;
@@ -126,118 +130,84 @@ inline int my_gcd(int a, int b) {
     }
     return a;
 }
-~~~
+```
 
-math/number_theory.hpp のようなサブフォルダーも使えます。
+サブフォルダー内のヘッダーも、たとえば `#include "math/number_theory.hpp"` のように利用できます。
 
-## 6. 自作テストケース
+## 7. 自作テストケース
 
-atcoder/testcase/manual に入力と期待出力を同じ番号で保存します。
+自作テストケースは `atcoder/testcase/manual` に置きます。`.in` が入力、同じ名前の `.out` が期待する出力です。
 
-~~~text
+```text
 testcase/manual/
-├── sample-1.in
-├── sample-1.out
-├── sample-2.in
-└── sample-2.out
-~~~
+├── case1.in
+├── case1.out
+├── case2.in
+└── case2.out
+```
 
-.in はプログラムに渡す入力、.out は正しいと期待する出力です。同じ番号が1組です。
+保存したら、次のコマンドでテストします。
 
-~~~bash
+```bash
 runm
-~~~
+```
 
-問題ごとに内容を入れ替えるか、問題別に保管して必要なものを manual にコピーしてください。公式サンプルのキャッシュとは別に保存されます。
+手動テストケースは問題ごとに内容を入れ替えるか、別の場所に問題別で保管して、必要なケースを `manual` にコピーして使ってください。公式サンプルの保存先とは別です。
 
-## 7. コマンド一覧
+## 8. コマンド一覧
 
 | コマンド | 動作 |
 |---|---|
-| prob URL | 問題 URL を problem_url.txt に登録 |
-| run | 公式サンプルで practice.cpp をテスト |
-| run other.cpp | 指定したソースをテスト |
-| runm | testcase/manual の自作ケースでテスト |
-| runf | 公式サンプルを強制再取得してテスト |
-| showcache | 現在の問題のキャッシュを表示 |
-| showcache URL | 指定 URL のキャッシュを表示 |
-| listcache | 公式サンプルのキャッシュ一覧 |
-| deletecache | 現在の問題のキャッシュを確認して削除 |
-| deletecache URL | 指定 URL のキャッシュを確認して削除 |
+| `prob URL` | 問題 URL を `problem_url.txt` に登録 |
+| `run` | `practice.cpp` を公式サンプルでテスト |
+| `run other.cpp` | 指定した C++ ファイルを公式サンプルでテスト |
+| `runm` | `testcase/manual` の自作ケースでテスト |
+| `runf` | 公式サンプルを強制再取得してテスト |
+| `showcache` | 現在の問題の公式サンプルを表示 |
+| `showcache URL` | 指定 URL の公式サンプルを表示 |
+| `listcache` | 公式サンプルのキャッシュ一覧を表示 |
+| `deletecache` | 現在の問題のキャッシュを確認して削除 |
+| `deletecache URL` | 指定 URL のキャッシュを確認して削除 |
 
-判定は AC / WA / RE / TLE で表示します。WA では実際の出力と期待出力を表示します。サンプルテストは提出先での正解を保証するものではありません。
+判定は AC / WA / RE / TLE などで表示します。WA の場合は実際の出力と期待出力を確認できます。サンプルテストでの AC は、すべてのテストケースで正解することを保証するものではありません。
 
-## 8. 作業場所のルール
+## 9. 作業場所のルール
 
-- 通常の作業場所は ~/competitiveprograming/atcoder です。
-- prob と run は実行時の現在のフォルダーを使います。
-- URL ファイルは atcoder/problem_url.txt に作られます。
-- 公式サンプルは atcoder/testcase/samples に保存されます。
-- 自作ライブラリは competitiveprograming/my_library に置きます。
-- ツール本体 CPSampleRunner の中に解答コードや自作ケースを置く必要はありません。
+- 解答を書くときは `~/competitiveprograming/atcoder/practice.cpp` を編集します。
+- コマンドを実行するときは `cd ~/competitiveprograming/atcoder` で移動してから実行します。
+- 問題 URL は `atcoder/problem_url.txt` に保存されます。
+- 公式サンプルは `atcoder/testcase/samples` に保存されます。
+- 自作テストケースは `atcoder/testcase/manual` に置きます。
+- 共通で使う自作コードは `my_library` に置きます。
+- ツールの更新や開発をするときだけ `CPSampleRunner` を操作します。
 
-## 9. アンインストール
+## 10. アンインストール
 
-~~~bash
+```bash
 cd ~/competitiveprograming/CPSampleRunner
 bash uninstall.sh
-~~~
+```
 
-登録したコマンドと ~/.bashrc の設定を削除します。作業フォルダーや自作ライブラリ、テストケースは削除しません。
+登録したコマンドと `~/.bashrc` の設定を削除します。`atcoder`、`my_library`、テストケース、解答コードは削除しません。
 
-## 10. 開発者向けテスト
+## 11. 開発者向けテスト
 
-~~~bash
+```bash
 cd ~/competitiveprograming/CPSampleRunner
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 bash scripts/test_all.sh
-~~~
+```
 
-GitHub Actions では Ubuntu 24.04 のクリーン環境で自動テスト、インストール、AtCoder サンプル実行を検証します。
+GitHub Actions ではクリーンな Ubuntu 環境で自動テスト、インストール、サンプル実行を検証します。
 
 ## 対応・制限
 
 - GNU++20 の C++ ソースを対象とします。
-- AtCoder、Codeforces、yukicoder、Library Checker の URL を識別します。取得可否は online-judge-tools の対応状況にも依存します。
+- AtCoder、Codeforces、yukicoder、Library Checker などの URL を識別します。実際の取得可否は online-judge-tools の対応状況にも依存します。
 - インタラクティブ問題や特殊ジャッジ問題には対応していません。
 - Python 3.10 以上、g++、online-judge-tools が必要です。
-
-
-## 11. 既存環境からの移行
-
-以前の構成から移行するときは、旧フォルダー内の解答コード・自作ライブラリ・手動テストケースを新しい場所へコピーします。コピー元は削除せず、既存ファイルも上書きしません。
-
-たとえば、旧環境が ~/atcoder/AtCoder にある場合は、次のように実行します。
-
-~~~bash
-cd ~/competitiveprograming/CPSampleRunner
-bash scripts/migrate_workspace.sh ~/atcoder/AtCoder ~/atcoder/AtCoder
-~~~
-
-第1引数は自作ライブラリと手動テストケースのコピー元、第2引数は解答コード sr/pr.cpp のコピー元です。移行先に practice.cpp が既にある場合は上書きしません。自作ライブラリも既存ファイルを上書きせずにコピーします。
-
-手動で移行する場合は、次のようにコピーできます。
-
-~~~bash
-mkdir -p ~/competitiveprograming/atcoder/testcase/manual
-mkdir -p ~/competitiveprograming/my_library
-cp ~/atcoder/AtCoder/sr/pr.cpp ~/competitiveprograming/atcoder/practice.cpp
-cp -an ~/atcoder/AtCoder/my_library/. ~/competitiveprograming/my_library/
-cp -an ~/atcoder/AtCoder/settings/manual_samples/. ~/competitiveprograming/atcoder/testcase/manual/
-~~~
-
-上記の cp は practice.cpp が既にある場合には実行前に確認してください。旧フォルダーは新しい環境の動作確認が終わるまで残してください。
-
-コピー後に次を実行して確認します。
-
-~~~bash
-cd ~/competitiveprograming/atcoder
-run
-~~~
-
-問題なく動くことを確認するまで、旧フォルダーは削除しないでください。
 
 ## License
 
