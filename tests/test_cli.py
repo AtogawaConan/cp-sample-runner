@@ -23,7 +23,7 @@ def test_help(tmp_path):
 def test_prob_writes_workspace_url(tmp_path):
     result = invoke(tmp_path, "prob", "https://example.com/problem")
     assert result.returncode == 0
-    assert (tmp_path / "problem_url.txt").read_text() == "https://example.com/problem\\n"
+    assert (tmp_path / "problem_url.txt").read_text() == "https://example.com/problem\n"
 
 
 def test_prob_rejects_invalid_url(tmp_path):
