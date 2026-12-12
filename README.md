@@ -6,7 +6,8 @@
 
 | 言語 | 実行方式 | 必要な環境 |
 |---|---|---|
-| C++ | g++ でコンパイル | g++ |
+| C | gcc (C17) でコンパイル | GCC |
+| C++ | g++ (GNU++20) でコンパイル | G++ |
 | Python | 直接実行 | Python 3 |
 | JavaScript | Node.js で実行 | Node.js |
 | Java | javac / java | JDK |
@@ -37,31 +38,20 @@ bash install.sh
 ```bash
 mkdir my-contest
 cd my-contest
-cp-runner init python
+cp-runner init c
 ```
 
-生成された `cpsamplerunner.toml` を編集します。
+C言語の場合、`cpsamplerunner.toml` は次のように作成されます。
 
 ```toml
 [runner]
-language = "python"
-source = "src/main.py"
-manual_dir = "tests/manual"
-library_dirs = ["lib"]
+language = "c"
+source = "main.c"
+manual_dir = "testcase/manual"
+library_dirs = ["my_library"]
 ```
 
-ソースコードやテストケースの構成は自由です。たとえば：
-
-```text
-my-contest/
-├── cpsamplerunner.toml
-├── problem_url.txt
-├── src/main.py
-├── lib/
-└── tests/manual/
-    ├── sample-1.in
-    └── sample-1.out
-```
+ソースコードやテストケースの構成は自由です。必要に応じて `source` や `manual_dir` を編集してください。
 
 ```bash
 cp-runner prob https://atcoder.jp/contests/abc086/tasks/abc086_a
@@ -73,17 +63,17 @@ cp-runner runm
 
 ## 設定
 
-- `language`: `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `auto`
+- `language`: `c`, `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `auto`
 - `source`: ソースファイルへの相対パス
 - `manual_dir`: 手動テストケースのフォルダー
-- `library_dirs`: C++ のインクルード検索フォルダー一覧
+- `library_dirs`: C / C++ のインクルード検索フォルダー一覧
 
-`auto` は拡張子から言語を判定します。新しい言語を追加する場合は `settings/runner/language_runner.py` にビルド・実行方法を追加します。
+`auto` は拡張子から言語を判定します（`.c` はC、`.cpp` 等はC++）。新しい言語を追加する場合は `settings/runner/language_runner.py` にビルド・実行方法を追加します。
 
 ## 注意
 
 - Python 3.11以上が必要です（標準ライブラリの TOML 読み込みを使用）。
-- C++はGNU++20でビルドし、AddressSanitizer / UBSanを有効にします。
+- CはC17、C++はGNU++20でビルドし、AddressSanitizer / UBSanを有効にします。
 - 各言語のコンパイラ・ランタイムは利用者自身で導入してください。
 - サンプルテストのACは全テストケースでの正解を保証しません。
 
