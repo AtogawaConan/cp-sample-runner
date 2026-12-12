@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
-TOOL_ROOT="$(cd "$(dirname "$0")" && pwd)"
-BIN="$HOME/.local/bin"
-BASHRC="$HOME/.bashrc"
-mkdir -p "$BIN"
-for cmd in prob run runm runf showcache listcache deletecache; do
-  cat > "$BIN/$cmd" <<LAUNCHER
+REPO="https://github.com/AtogawaConan/cp-sample-runner.git"
+APP_DIR="$HOME/.local/share/cp-sample-runner"
+BIN_DIR="$HOME/.local/bin"
+mkdir -p "$BIN_DIR" "$(dirname "$APP_DIR")"
+if [ -d "$APP_DIR/.git" ]; then
+  git -C "$APP_DIR" fetch --quiet origin
+  git -C "$APP_DIR" checkout --quiet main
+  git -C "$APP_DIR" pull --ff-only --quiet origin main
+else
+  git clone --quiet "$REPO" "$APP_DIR"
+fi
+cat > "$BIN_DIR/cp-runner" <<LAUNCHER
 #!/usr/bin/env bash
 set -euo pipefail
-exec python3 "$TOOL_ROOT/cli.py" "$cmd" "\$@"
+exec python3 "$APP_DIR/cli.py" "\$@"
 LAUNCHER
-  chmod +x "$BIN/$cmd"
-done
-MARKER_BEGIN="# >>> CP Sample Runner >>>"
-MARKER_END="# <<< CP Sample Runner <<<"
-if ! grep -Fq "$MARKER_BEGIN" "$BASHRC" 2>/dev/null; then
-  {
-    echo
-    echo "$MARKER_BEGIN"
-    echo 'export PATH="$HOME/.local/bin:$PATH"'
-    echo 'for _cp_cmd in prob run runm runf showcache listcache deletecache; do'
-    echo '  unset -f "$_cp_cmd" 2>/dev/null || true'
-    echo '  unalias "$_cp_cmd" 2>/dev/null || true'
-    echo 'done'
-    echo 'unset _cp_cmd'
-    echo "$MARKER_END"
-  } >> "$BASHRC"
-fi
-echo "[OK] コマンドを $BIN にインストールしました。"
-echo "source ~/.bashrc を実行してください。"
-echo "各コマンドは実行したフォルダーを作業場所として扱います。"
+chmod +x "$BIN_DIR/cp-runner"
+case ":$PATH:" in
+  *":$BIN_DIR:"*) ;;
+  *) echo "PATHに $BIN_DIR を追加してください: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+esac
+echo "[OK] CP Sample Runner をインストールしました。"
+echo "次は任意の作業フォルダーで cp-runner init を実行してください。"
