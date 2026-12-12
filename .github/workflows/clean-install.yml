@@ -37,7 +37,7 @@ jobs:
       - name: Install globally and test Python workspace
         run: |
           for cmd in prob run runm runf showcache listcache deletecache; do
-            printf '%s() { :; }\\n' "$cmd" >> "$HOME/.bashrc"
+            printf '%s() { :; }\n' "$cmd" >> "$HOME/.bashrc"
           done
           bash install.sh
           bash -c 'source "$HOME/.bashrc"; for cmd in prob run runm runf showcache listcache deletecache; do if declare -F "$cmd" >/dev/null; then echo "function shadow remains: $cmd"; exit 1; fi; done'
