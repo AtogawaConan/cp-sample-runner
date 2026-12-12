@@ -28,7 +28,8 @@ jobs:
           python3 -m pip install --break-system-packages pytest online-judge-tools
 
       - name: Check shell scripts
-        run: bash -n install.sh uninstall.sh scripts/*
+        run: bash -n install.sh uninstall.sh scripts/* tests/test_uninstall.sh
+          bash tests/test_uninstall.sh
 
       - name: Run unit tests
         run: PYTHONPATH=settings/runner python3 -m pytest -q
