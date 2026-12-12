@@ -9,58 +9,62 @@ jobs:
   ubuntu-2404:
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out tool repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install system dependencies
+      - name: Install system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ python3 python3-venv pipx
+          sudo apt-get install -y git python3 python3-pip g++
+          python3 -m pip install --break-system-packages pytest online-judge-tools
 
-      - name: Install online-judge-tools
-        run: |
-          pipx ensurepath
-          pipx install online-judge-tools
-          pipx inject online-judge-tools 'setuptools<82'
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run unit tests
+        run: PYTHONPATH=settings/runner python3 -m pytest -q
 
-      - name: Run Python tests
-        run: |
-          python3 -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          bash scripts/test_all.sh
-
-      - name: Install command wrappers
+      - name: Install globally and test Python workspace
         run: |
           bash install.sh
+          export PATH="$HOME/.local/bin:$PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          for cmd in prob run runm runf showcache listcache deletecache; do
-            test -x "$HOME/.local/bin/$cmd"
-          done
+          mkdir -p "$RUNNER_TEMP/python-project/tests/custom"
+          cd "$RUNNER_TEMP/python-project"
+          cp-runner init python
+          mkdir -p src
+          cat > src/main.py <<'PY'
+          a, b = map(int, input().split())
+          print(a + b)
+          PY
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "python"
+          source = "src/main.py"
+          manual_dir = "tests/custom"
+          sample_dir = "tests/official-cache"
+          library_dirs = []
+          TOML
+          printf '2 3\n' > tests/custom/sample-1.in
+          printf '5\n' > tests/custom/sample-1.out
+          cp-runner runm
 
-      - name: Test isolated workspace, library include and AtCoder sample
+      - name: Test C++ backend and configured library path
         run: |
-          mkdir -p "$RUNNER_TEMP/competitiveprograming/atcoder/testcase/manual"
-          mkdir -p "$RUNNER_TEMP/competitiveprograming/my_library"
-          cat > "$RUNNER_TEMP/competitiveprograming/my_library/tiny.hpp" <<'CPP'
+          mkdir -p "$RUNNER_TEMP/cpp-project/src" "$RUNNER_TEMP/cpp-project/include" "$RUNNER_TEMP/cpp-project/cases"
+          cd "$RUNNER_TEMP/cpp-project"
+          cat > include/value.hpp <<'CPP'
           #pragma once
-          inline bool is_even_product(int a, int b) { return (a * b) % 2 == 0; }
+          inline int answer() { return 42; }
           CPP
-          cat > "$RUNNER_TEMP/competitiveprograming/atcoder/practice.cpp" <<'CPP'
-          #include <bits/stdc++.h>
-          #include "tiny.hpp"
-          using namespace std;
-          int main() {
-              int a, b;
-              cin >> a >> b;
-              cout << (is_even_product(a, b) ? "Even" : "Odd") << '\n';
-          }
+          cat > src/main.cpp <<'CPP'
+          #include <iostream>
+          #include "value.hpp"
+          int main() { std::cout << answer() << '\n'; }
           CPP
-          cd "$RUNNER_TEMP/competitiveprograming/atcoder"
-          prob https://atcoder.jp/contests/abc086/tasks/abc086_a
-          run
-          printf '3 4\n' > testcase/manual/sample-1.in
-          printf 'Even\n' > testcase/manual/sample-1.out
-          runm
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "cpp"
+          source = "src/main.cpp"
+          manual_dir = "cases"
+          library_dirs = ["include"]
+          TOML
+          printf '\n' > cases/sample-1.in
+          printf '42\n' > cases/sample-1.out
+          cp-runner runm

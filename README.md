@@ -1,213 +1,91 @@
 # CP Sample Runner
 
-C++ の競技プログラミング用サンプルテストツールです。AtCoder などの問題 URL を登録し、公式サンプルの取得・コンパイル・実行・出力比較を行います。
+言語や作業フォルダー構成に縛られず使える、競技プログラミング向けサンプルテストツールです。
 
-## フォルダー構成
+## 対応言語
 
-このプロジェクトでは、**解答を書く場所・自作ライブラリ・テストツール本体を分離**します。
+| 言語 | 実行方式 | 必要な環境 |
+|---|---|---|
+| C++ | g++ でコンパイル | g++ |
+| Python | 直接実行 | Python 3 |
+| JavaScript | Node.js で実行 | Node.js |
+| Java | javac / java | JDK |
+| Rust | rustc でコンパイル | Rust |
+| Go | go build | Go |
 
-```text
-competitiveprograming/
-├── atcoder/
-│   ├── practice.cpp       # 普段、問題を解くために編集するファイル
-│   ├── problem_url.txt    # prob コマンドが作成・更新する問題 URL
-│   └── testcase/
-│       ├── samples/       # 公式サンプル（自動取得・キャッシュ）
-│       └── manual/        # 自分で作ったテストケース
-├── my_library/            # 自作 C++ ライブラリ（問題をまたいで使う）
-└── CPSampleRunner/        # このツール本体。通常ここでは解答を書かない
-    ├── cli.py
-    ├── install.sh
-    ├── settings/
-    ├── tests/
-    └── README.md
-```
+## インストール（WSL / Ubuntu）
 
-- 解答コードは基本的に `atcoder/practice.cpp` だけを使います。問題ごとのフォルダーを作る必要はありません。
-- `my_library` は `atcoder` と同じ階層に置き、複数の問題から共通して使います。
-- `CPSampleRunner` はテストツールの管理用です。解答コードや手動テストケースを置く場所ではありません。
-- `prob` や `run` は、コマンドを実行したときの現在のフォルダーを作業場所として扱います。通常は `~/competitiveprograming/atcoder` で実行してください。
-
-## 1. 必要な環境
-
-想定環境は Windows + WSL2 + Ubuntu + VS Code です。Ubuntu のターミナルで以下を実行します。
+Python 3.11以上とGitが必要です。利用する言語のコンパイラ・ランタイムも別途インストールしてください。
 
 ```bash
 sudo apt update
-sudo apt install -y git g++ python3 python3-venv pipx
-pipx ensurepath
-```
-
-Ubuntu のターミナルを閉じて開き直し、online-judge-tools をインストールします。
-
-```bash
-pipx install online-judge-tools
-pipx inject online-judge-tools 'setuptools<82'
-```
-
-## 2. フォルダーを作ってツールを取得
-
-```bash
-mkdir -p ~/competitiveprograming/atcoder/testcase/{samples,manual}
-mkdir -p ~/competitiveprograming/my_library
-cd ~/competitiveprograming
-git clone https://github.com/AtogawaConan/cp-sample-runner.git CPSampleRunner
-```
-
-## 3. ツールをインストール
-
-```bash
-cd ~/competitiveprograming/CPSampleRunner
-bash install.sh
+sudo apt install -y git python3
+mkdir -p ~/.local/bin
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
+git clone https://github.com/AtogawaConan/cp-sample-runner.git
+cd cp-sample-runner
+bash install.sh
 ```
 
-コマンドは `~/.local/bin` に登録されます。ツール本体の場所と、解答・テストケースを置く作業場所は別々に管理されます。
+ツール本体は `~/.local/share/cp-sample-runner`、コマンドは `~/.local/bin/cp-runner` に配置されます。作業フォルダーにツール本体を置く必要はありません。AtCoderの公式サンプル取得には online-judge-tools も必要です（`pipx install online-judge-tools`）。
 
-## 4. VS Code で開く
+## 使い方
+
+任意の作業フォルダーで設定を作ります。
 
 ```bash
-cd ~/competitiveprograming
-code .
+mkdir my-contest
+cd my-contest
+cp-runner init python
 ```
 
-**必ず `competitiveprograming` フォルダー全体を開いてください。** `atcoder` だけを開くと、兄弟フォルダーの `my_library` と `CPSampleRunner` がエクスプローラーに表示されません。
+生成された `cpsamplerunner.toml` を編集します。
 
-普段編集するファイルは `atcoder/practice.cpp` です。問題を解くたびに、このファイルの中身を書き換えて使います。
-
-## 5. 問題 URL を登録してテスト
-
-まず、`practice.cpp` に解答コードを書いて保存します。その後、Ubuntu のターミナルで次のように実行します。
-
-```bash
-cd ~/competitiveprograming/atcoder
-prob https://atcoder.jp/contests/abc342/tasks/abc342_b
-run
+```toml
+[runner]
+language = "python"
+source = "src/main.py"
+manual_dir = "tests/manual"
+library_dirs = ["lib"]
 ```
 
-上の URL は ABC342 B の例です。別の問題を解く場合は、その問題の URL に置き換えてください。
-
-- `prob URL`：問題 URL を `problem_url.txt` に登録します。
-- `run`：`practice.cpp` をコンパイルし、公式サンプルでテストします。
-- 初回は公式サンプルを取得して `testcase/samples` に保存します。次回以降は保存済みのサンプルを利用します。
-
-## 6. 自作ライブラリを使う
-
-自作ライブラリは `~/competitiveprograming/my_library` に保存します。コンパイル時にこのフォルダーもインクルードパスへ追加されるため、ヘッダーファイルをインクルードして利用できます。
-
-例：
+ソースコードやテストケースの構成は自由です。たとえば：
 
 ```text
-competitiveprograming/
-├── atcoder/
-│   └── practice.cpp
-└── my_library/
-    └── math.hpp
+my-contest/
+├── cpsamplerunner.toml
+├── problem_url.txt
+├── src/main.py
+├── lib/
+└── tests/manual/
+    ├── sample-1.in
+    └── sample-1.out
 ```
-
-`practice.cpp`：
-
-```cpp
-#include <bits/stdc++.h>
-#include "math.hpp"
-using namespace std;
-
-int main() {
-    cout << my_gcd(12, 18) << '\\n';
-}
-```
-
-`my_library/math.hpp`：
-
-```cpp
-#pragma once
-
-inline int my_gcd(int a, int b) {
-    while (b) {
-        int r = a % b;
-        a = b;
-        b = r;
-    }
-    return a;
-}
-```
-
-サブフォルダー内のヘッダーも、たとえば `#include "math/number_theory.hpp"` のように利用できます。
-
-## 7. 自作テストケース
-
-自作テストケースは `atcoder/testcase/manual` に置きます。`.in` が入力、同じ名前の `.out` が期待する出力です。
-
-```text
-testcase/manual/
-├── case1.in
-├── case1.out
-├── case2.in
-└── case2.out
-```
-
-保存したら、次のコマンドでテストします。
 
 ```bash
-runm
+cp-runner prob https://atcoder.jp/contests/abc086/tasks/abc086_a
+cp-runner run
+cp-runner runm
 ```
 
-手動テストケースは問題ごとに内容を入れ替えるか、別の場所に問題別で保管して、必要なケースを `manual` にコピーして使ってください。公式サンプルの保存先とは別です。
+`run` は公式サンプル、`runm` は手動ケース、`runf` は公式サンプルの強制再取得です。手動ケースは同名の `.in` と `.out` をペアにします。
 
-## 8. コマンド一覧
+## 設定
 
-| コマンド | 動作 |
-|---|---|
-| `prob URL` | 問題 URL を `problem_url.txt` に登録 |
-| `run` | `practice.cpp` を公式サンプルでテスト |
-| `run other.cpp` | 指定した C++ ファイルを公式サンプルでテスト |
-| `runm` | `testcase/manual` の自作ケースでテスト |
-| `runf` | 公式サンプルを強制再取得してテスト |
-| `showcache` | 現在の問題の公式サンプルを表示 |
-| `showcache URL` | 指定 URL の公式サンプルを表示 |
-| `listcache` | 公式サンプルのキャッシュ一覧を表示 |
-| `deletecache` | 現在の問題のキャッシュを確認して削除 |
-| `deletecache URL` | 指定 URL のキャッシュを確認して削除 |
+- `language`: `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `auto`
+- `source`: ソースファイルへの相対パス
+- `manual_dir`: 手動テストケースのフォルダー
+- `library_dirs`: C++ のインクルード検索フォルダー一覧
 
-判定は AC / WA / RE / TLE などで表示します。WA の場合は実際の出力と期待出力を確認できます。サンプルテストでの AC は、すべてのテストケースで正解することを保証するものではありません。
+`auto` は拡張子から言語を判定します。新しい言語を追加する場合は `settings/runner/language_runner.py` にビルド・実行方法を追加します。
 
-## 9. 作業場所のルール
+## 注意
 
-- 解答を書くときは `~/competitiveprograming/atcoder/practice.cpp` を編集します。
-- コマンドを実行するときは `cd ~/competitiveprograming/atcoder` で移動してから実行します。
-- 問題 URL は `atcoder/problem_url.txt` に保存されます。
-- 公式サンプルは `atcoder/testcase/samples` に保存されます。
-- 自作テストケースは `atcoder/testcase/manual` に置きます。
-- 共通で使う自作コードは `my_library` に置きます。
-- ツールの更新や開発をするときだけ `CPSampleRunner` を操作します。
-
-## 10. アンインストール
-
-```bash
-cd ~/competitiveprograming/CPSampleRunner
-bash uninstall.sh
-```
-
-登録したコマンドと `~/.bashrc` の設定を削除します。`atcoder`、`my_library`、テストケース、解答コードは削除しません。
-
-## 11. 開発者向けテスト
-
-```bash
-cd ~/competitiveprograming/CPSampleRunner
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-bash scripts/test_all.sh
-```
-
-GitHub Actions ではクリーンな Ubuntu 環境で自動テスト、インストール、サンプル実行を検証します。
-
-## 対応・制限
-
-- GNU++20 の C++ ソースを対象とします。
-- AtCoder、Codeforces、yukicoder、Library Checker などの URL を識別します。実際の取得可否は online-judge-tools の対応状況にも依存します。
-- インタラクティブ問題や特殊ジャッジ問題には対応していません。
-- Python 3.10 以上、g++、online-judge-tools が必要です。
+- Python 3.11以上が必要です（標準ライブラリの TOML 読み込みを使用）。
+- C++はGNU++20でビルドし、AddressSanitizer / UBSanを有効にします。
+- 各言語のコンパイラ・ランタイムは利用者自身で導入してください。
+- サンプルテストのACは全テストケースでの正解を保証しません。
 
 ## License
 
