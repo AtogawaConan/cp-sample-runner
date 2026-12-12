@@ -6,8 +6,9 @@ from language_runner import detect_language
 
 
 @pytest.mark.parametrize(("filename", "language"), [
-    ("main.cpp", "cpp"), ("main.py", "python"), ("main.js", "javascript"),
-    ("Main.java", "java"), ("main.rs", "rust"), ("main.go", "go"),
+    ("main.c", "c"), ("main.cpp", "cpp"), ("main.py", "python"),
+    ("main.js", "javascript"), ("Main.java", "java"),
+    ("main.rs", "rust"), ("main.go", "go"),
 ])
 def test_detect_language(filename, language):
     assert detect_language(Path(filename)) == language

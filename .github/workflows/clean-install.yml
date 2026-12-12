@@ -14,7 +14,7 @@ jobs:
       - name: Install system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y git python3 python3-pip g++
+          sudo apt-get install -y git python3 python3-pip gcc g++
           python3 -m pip install --break-system-packages pytest online-judge-tools
 
       - name: Run unit tests
@@ -43,6 +43,33 @@ jobs:
           TOML
           printf '2 3\n' > tests/custom/sample-1.in
           printf '5\n' > tests/custom/sample-1.out
+          cp-runner runm
+
+      - name: Test C backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/c-project/src" "$RUNNER_TEMP/c-project/include" "$RUNNER_TEMP/c-project/cases"
+          cd "$RUNNER_TEMP/c-project"
+          cat > include/value.h <<'C'
+          #ifndef VALUE_H
+          #define VALUE_H
+          int answer(void);
+          #endif
+          C
+          cat > src/main.c <<'C'
+          #include <stdio.h>
+          #include "value.h"
+          int answer(void) { return 42; }
+          int main(void) { printf("%d\n", answer()); return 0; }
+          C
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "c"
+          source = "src/main.c"
+          manual_dir = "cases"
+          library_dirs = ["include"]
+          TOML
+          printf '\n' > cases/sample-1.in
+          printf '42\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test C++ backend and configured library path

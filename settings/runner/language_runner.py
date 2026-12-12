@@ -6,6 +6,7 @@ import subprocess
 
 
 LANGUAGES = {
+    "c": [".c"],
     "cpp": [".cpp", ".cc", ".cxx"],
     "python": [".py"],
     "javascript": [".js", ".mjs"],
@@ -30,16 +31,21 @@ def build_program(language: str, source: Path, build_dir: Path,
                   workspace: Path, library_dirs: list[str]) -> list[str]:
     build_dir.mkdir(parents=True, exist_ok=True)
     executable = build_dir / ("solution.exe" if os.name == "nt" else "solution")
-    if language == "cpp":
+    if language in ("c", "cpp"):
         include_args = []
         for item in library_dirs:
             include_path = (workspace / item).resolve()
             if not include_path.is_dir():
-                raise RuntimeError(f"C++ライブラリフォルダーがありません: {include_path}")
+                raise RuntimeError(f"ライブラリフォルダーがありません: {include_path}")
             include_args.extend(["-I", str(include_path)])
-        command = ["g++", "-std=gnu++20", "-O2", "-g", "-Wall", "-Wextra",
-                   "-Wshadow", "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
-                   *include_args, str(source), "-o", str(executable)]
+        if language == "c":
+            command = ["gcc", "-std=c17", "-O2", "-g", "-Wall", "-Wextra",
+                       "-Wshadow", "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
+                       *include_args, str(source), "-o", str(executable)]
+        else:
+            command = ["g++", "-std=gnu++20", "-O2", "-g", "-Wall", "-Wextra",
+                       "-Wshadow", "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
+                       *include_args, str(source), "-o", str(executable)]
         run_command = [str(executable)]
     elif language == "python":
         return ["python3", str(source)]
