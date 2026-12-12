@@ -27,7 +27,7 @@ def command_init(args: list[str]) -> int:
               "java":"Main.java", "rust":"main.rs", "go":"main.go", "auto":"main.cpp"}[language]
     path.write_text(
         f'# CP Sample Runner configuration\n[runner]\nlanguage = "{language}"\n'
-        f'source = "{source}"\nmanual_dir = "testcase/manual"\nlibrary_dirs = ["my_library"]\n',
+        f'source = "{source}"\nmanual_dir = "testcase/manual"\nlibrary_dirs = []\n',
         encoding="utf-8",
     )
     print(f"[OK] 設定ファイルを作成しました: {path}")
