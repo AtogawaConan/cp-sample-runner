@@ -59,7 +59,7 @@ jobs:
           #include <stdio.h>
           #include "value.h"
           int answer(void) { return 42; }
-          int main(void) { printf("%d\\n", answer()); return 0; }
+          int main(void) { printf("%d\n", answer()); return 0; }
           C
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
@@ -83,7 +83,7 @@ jobs:
           cat > src/main.cpp <<'CPP'
           #include <iostream>
           #include "value.hpp"
-          int main() { std::cout << answer() << '\\n'; }
+          int main() { std::cout << answer() << '\n'; }
           CPP
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
