@@ -138,6 +138,7 @@ def fetch_samples(
     root: Path,
     url: str,
     force: bool = False,
+    sample_dir: str = "testcase/samples",
 ) -> list[tuple[str, str]]:
     """保存済みサンプルを優先し、必要なら再取得する。"""
     fetcher_type = get_fetcher_type(url)
@@ -149,7 +150,7 @@ def fetch_samples(
         )
 
     root = root.resolve()
-    cache_dir = get_sample_cache_dir(root, url)
+    cache_dir = get_sample_cache_dir(root, url, sample_dir)
 
     if not force:
         cached_samples = _read_cached_samples(cache_dir, url)
