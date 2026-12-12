@@ -46,7 +46,13 @@ CP Sample Runner は「ツール本体」と「問題を解く作業フォルダ
 | macOS | Bash / Zsh ターミナルで利用できる想定。環境によって追加調整が必要な場合があります |
 | Windows（WSLなし） | 現在のインストーラーでは直接利用できません |
 
-Windows の場合は WSL2 を使用してください。VS Code も WSL に接続したウィンドウで使うことをおすすめします。PowerShell ではなく、Ubuntu のターミナルでコマンドを実行します。
+Windows の場合は WSL2 + Ubuntu 24.04 を使います。まだ WSL がない場合は、管理者権限の PowerShell で次を実行し、案内に従って再起動してください。
+
+~~~powershell
+wsl --install -d Ubuntu-24.04
+~~~
+
+再起動後、Ubuntu を起動して Linux のユーザー名とパスワードを設定します。以降の Linux コマンドは Ubuntu のターミナルで実行してください。VS Code を使う場合は WSL 拡張機能で Ubuntu に接続したウィンドウを開きます。PowerShell と Ubuntu のターミナルを混同しないでください。
 
 ## 全ユーザー共通で必要なもの
 
@@ -63,6 +69,39 @@ python3 --version
 ~~~
 
 Python 3.11 以上が必要です。設定ファイルの読み込みに Python 標準ライブラリ tomllib を使用します。
+
+### Ubuntu / WSL2 の場合
+
+Ubuntu 24.04 では、共通ツールと C++ 用コンパイラを次のコマンドでまとめて導入できます。
+
+~~~bash
+sudo apt update
+sudo apt install -y git python3 python3-pip pipx build-essential
+~~~
+
+Python のバージョンを確認してください。3.11 以上である必要があります。
+
+~~~bash
+python3 --version
+git --version
+g++ --version
+~~~
+
+### macOS の場合
+
+Homebrew を利用している場合は、次のコマンドで Git / Python / pipx を導入できます。
+
+~~~bash
+brew install git python pipx
+~~~
+
+C++ を使う場合は Xcode Command Line Tools も必要です。次を実行して導入してください。
+
+~~~bash
+xcode-select --install
+~~~
+
+macOS は利用できる想定ですが、すべてのバージョン・構成での動作を保証するものではありません。
 
 ## 使用する言語の実行環境
 
@@ -348,11 +387,11 @@ cp-runner runm
 
 | コマンド | 使う場面 | 動作 |
 |---|---|---|
-| cp-runner prob <問題URL> | 解く問題を変える | 問題URLを登録 |
+| cp-runner prob URL | 解く問題を変える | 問題URLを登録 |
 | cp-runner run | 公式サンプルを確認 | 保存済みサンプルで実行。未取得なら取得 |
 | cp-runner runm | 自作ケースを確認 | 手動テストケースを実行 |
 | cp-runner runf | 公式サンプルを取り直す | 強制再取得して実行 |
-| cp-runner init <言語名> | 新しい作業フォルダーを準備 | 設定ファイルを作成 |
+| cp-runner init LANGUAGE | 新しい作業フォルダーを準備 | 設定ファイルを作成 |
 
 ソースファイルを一時的に指定することもできます。
 
