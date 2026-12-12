@@ -15,7 +15,8 @@ def root() -> Path:
 
 def command_init(args: list[str]) -> int:
     language = args[0] if args else "cpp"
-    names = ("c", "cpp", "python", "javascript", "java", "rust", "go", "auto")
+    names = ("c", "cpp", "python", "javascript", "java", "rust", "go",
+             "csharp", "kotlin", "ruby", "swift", "auto")
     if language not in names:
         print(f"対応言語: {', '.join(names)}")
         return 2
@@ -23,11 +24,15 @@ def command_init(args: list[str]) -> int:
     if path.exists():
         print(f"[ERROR] 設定ファイルが既にあります: {path}")
         return 1
-    source = {"c":"main.c", "cpp":"main.cpp", "python":"main.py", "javascript":"main.js",
-              "java":"Main.java", "rust":"main.rs", "go":"main.go", "auto":"main.cpp"}[language]
+    source = {
+        "c": "main.c", "cpp": "main.cpp", "python": "main.py",
+        "javascript": "main.js", "java": "Main.java", "rust": "main.rs",
+        "go": "main.go", "csharp": "Program.cs", "kotlin": "Main.kt",
+        "ruby": "main.rb", "swift": "main.swift", "auto": "main.cpp",
+    }[language]
     path.write_text(
-        f'# CP Sample Runner configuration\n[runner]\nlanguage = "{language}"\n'
-        f'source = "{source}"\nmanual_dir = "testcase/manual"\nlibrary_dirs = []\n',
+        f'# CP Sample Runner configuration\\n[runner]\\nlanguage = "{language}"\\n'
+        f'source = "{source}"\\nmanual_dir = "testcase/manual"\\nlibrary_dirs = []\\n',
         encoding="utf-8",
     )
     print(f"[OK] 設定ファイルを作成しました: {path}")
@@ -44,7 +49,7 @@ def command_prob(args: list[str]) -> int:
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         print("[ERROR] 正しい http:// または https:// のURLを指定してください。")
         return 2
-    (root() / "problem_url.txt").write_text(url + "\n", encoding="utf-8")
+    (root() / "problem_url.txt").write_text(url + "\\n", encoding="utf-8")
     print(f"[OK] 問題URLを登録しました: {url}")
     return 0
 
@@ -75,7 +80,7 @@ def main() -> int:
     }
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
         print("""CP Sample Runner
-  cp-runner init [c|cpp|python|javascript|java|rust|go|auto]
+  cp-runner init [c|cpp|python|javascript|java|rust|go|csharp|kotlin|ruby|swift|auto]
   cp-runner prob <URL>
   cp-runner run [source]
   cp-runner runm [source]

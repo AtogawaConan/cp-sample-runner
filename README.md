@@ -13,6 +13,10 @@
 | Java | javac / java | JDK |
 | Rust | rustc でコンパイル | Rust |
 | Go | go build | Go |
+| C# | .NET 9 SDK でビルド・実行 | .NET 9 SDK |
+| Kotlin | kotlinc でJARを作成しJavaで実行 | Kotlin compiler / JDK |
+| Ruby | 直接実行 | Ruby |
+| Swift | swiftc でコンパイル | Swift |
 
 ## インストール（WSL / Ubuntu）
 
@@ -38,17 +42,19 @@ bash install.sh
 ```bash
 mkdir my-contest
 cd my-contest
-cp-runner init c
+cp-runner init cpp
 ```
 
-C言語の場合、`cpsamplerunner.toml` は次のように作成されます。
+C#の場合は `cp-runner init csharp`、Kotlinは `cp-runner init kotlin`、Rubyは `cp-runner init ruby`、Swiftは `cp-runner init swift` を実行します。
+
+C++の場合、`cpsamplerunner.toml` は次のように作成されます。
 
 ```toml
 [runner]
-language = "c"
-source = "main.c"
+language = "cpp"
+source = "main.cpp"
 manual_dir = "testcase/manual"
-library_dirs = ["my_library"]
+library_dirs = []
 ```
 
 ソースコードやテストケースの構成は自由です。必要に応じて `source` や `manual_dir` を編集してください。
@@ -63,18 +69,19 @@ cp-runner runm
 
 ## 設定
 
-- `language`: `c`, `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `auto`
+- `language`: `c`, `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `csharp`, `kotlin`, `ruby`, `swift`, `auto`
 - `source`: ソースファイルへの相対パス
 - `manual_dir`: 手動テストケースのフォルダー
 - `library_dirs`: C / C++ のインクルード検索フォルダー一覧
 
-`auto` は拡張子から言語を判定します（`.c` はC、`.cpp` 等はC++）。新しい言語を追加する場合は `settings/runner/language_runner.py` にビルド・実行方法を追加します。
+`auto` は拡張子から言語を判定します（例: `.c`, `.cpp`, `.cs`, `.kt`, `.rb`, `.swift`）。各言語のコンパイラ・ランタイムは利用者自身で導入してください。
 
 ## 注意
 
 - Python 3.11以上が必要です（標準ライブラリの TOML 読み込みを使用）。
 - CはC17、C++はGNU++20でビルドし、AddressSanitizer / UBSanを有効にします。
-- 各言語のコンパイラ・ランタイムは利用者自身で導入してください。
+- C#は.NET 9を対象にビルドします。
+- KotlinはJARにまとめてJavaで実行します。
 - サンプルテストのACは全テストケースでの正解を保証しません。
 
 ## License

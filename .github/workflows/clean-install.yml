@@ -11,10 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
       - name: Install system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y git python3 python3-pip gcc g++
+          sudo apt-get install -y git python3 python3-pip gcc g++ ruby kotlin
           python3 -m pip install --break-system-packages pytest online-judge-tools
 
       - name: Run unit tests
@@ -41,8 +51,8 @@ jobs:
           sample_dir = "tests/official-cache"
           library_dirs = []
           TOML
-          printf '2 3\n' > tests/custom/sample-1.in
-          printf '5\n' > tests/custom/sample-1.out
+          printf '2 3\\n' > tests/custom/sample-1.in
+          printf '5\\n' > tests/custom/sample-1.out
           cp-runner runm
 
       - name: Test C backend
@@ -59,7 +69,7 @@ jobs:
           #include <stdio.h>
           #include "value.h"
           int answer(void) { return 42; }
-          int main(void) { printf("%d\n", answer()); return 0; }
+          int main(void) { printf("%d\\n", answer()); return 0; }
           C
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
@@ -68,8 +78,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = ["include"]
           TOML
-          printf '\n' > cases/sample-1.in
-          printf '42\n' > cases/sample-1.out
+          printf '\\n' > cases/sample-1.in
+          printf '42\\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test C++ backend and configured library path
@@ -83,7 +93,7 @@ jobs:
           cat > src/main.cpp <<'CPP'
           #include <iostream>
           #include "value.hpp"
-          int main() { std::cout << answer() << '\n'; }
+          int main() { std::cout << answer() << '\\n'; }
           CPP
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
@@ -92,6 +102,85 @@ jobs:
           manual_dir = "cases"
           library_dirs = ["include"]
           TOML
-          printf '\n' > cases/sample-1.in
-          printf '42\n' > cases/sample-1.out
+          printf '\\n' > cases/sample-1.in
+          printf '42\\n' > cases/sample-1.out
+          cp-runner runm
+
+      - name: Test C# backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/csharp-project/cases"
+          cd "$RUNNER_TEMP/csharp-project"
+          cat > Program.cs <<'CS'
+          var line = Console.ReadLine()!;
+          var values = line.Split().Select(int.Parse).ToArray();
+          Console.WriteLine(values[0] + values[1]);
+          CS
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "csharp"
+          source = "Program.cs"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          cp-runner runm
+
+      - name: Test Kotlin backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/kotlin-project/cases"
+          cd "$RUNNER_TEMP/kotlin-project"
+          cat > Main.kt <<'KT'
+          fun main() {
+              val (a, b) = readLine()!!.split(" ").map { it.toInt() }
+              println(a + b)
+          }
+          KT
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "kotlin"
+          source = "Main.kt"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          cp-runner runm
+
+      - name: Test Ruby backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/ruby-project/cases"
+          cd "$RUNNER_TEMP/ruby-project"
+          cat > main.rb <<'RB'
+          a, b = gets.split.map(&:to_i)
+          puts a + b
+          RB
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "ruby"
+          source = "main.rb"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          cp-runner runm
+
+      - name: Test Swift backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/swift-project/cases"
+          cd "$RUNNER_TEMP/swift-project"
+          cat > main.swift <<'SWIFT'
+          let values = readLine()!.split(separator: " ").map { Int($0)! }
+          print(values[0] + values[1])
+          SWIFT
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "swift"
+          source = "main.swift"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
           cp-runner runm
