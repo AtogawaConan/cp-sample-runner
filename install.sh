@@ -55,8 +55,11 @@ if [ -n "$RC_FILE" ]; then
     cat >> "$RC_FILE" <<'RC'
 
 # >>> CP Sample Runner commands >>>
-unalias run runm runf prob 2>/dev/null || true
-unset -f run runm runf prob 2>/dev/null || true
+for _cp_cmd in prob run runm runf showcache listcache deletecache; do
+  unalias "$_cp_cmd" 2>/dev/null || true
+  unset -f "$_cp_cmd" 2>/dev/null || true
+done
+unset _cp_cmd
 export PATH="$HOME/.local/bin:$PATH"
 # <<< CP Sample Runner commands <<<
 RC
