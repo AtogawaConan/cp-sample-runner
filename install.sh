@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-REPO="https://github.com/AtogawaConan/cp-sample-runner.git"
+SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DIR="$HOME/.local/share/cp-sample-runner"
 BIN_DIR="$HOME/.local/bin"
 mkdir -p "$BIN_DIR" "$(dirname "$APP_DIR")"
-if [ -d "$APP_DIR/.git" ]; then
-  git -C "$APP_DIR" fetch --quiet origin
-  git -C "$APP_DIR" checkout --quiet main
-  git -C "$APP_DIR" pull --ff-only --quiet origin main
-else
-  git clone --quiet "$REPO" "$APP_DIR"
+if [ "$SOURCE_DIR" != "$APP_DIR" ]; then
+  mkdir -p "$APP_DIR"
+  cp -a "$SOURCE_DIR/." "$APP_DIR/"
 fi
 cat > "$BIN_DIR/cp-runner" <<LAUNCHER
 #!/usr/bin/env bash
