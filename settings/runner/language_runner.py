@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import subprocess
+import xml.sax.saxutils
 
 
 LANGUAGES = {
@@ -13,6 +14,10 @@ LANGUAGES = {
     "java": [".java"],
     "rust": [".rs"],
     "go": [".go"],
+    "csharp": [".cs"],
+    "kotlin": [".kt"],
+    "ruby": [".rb"],
+    "swift": [".swift"],
 }
 
 
@@ -59,6 +64,36 @@ def build_program(language: str, source: Path, build_dir: Path,
         run_command = [str(executable)]
     elif language == "go":
         command = ["go", "build", "-o", str(executable), str(source)]
+        run_command = [str(executable)]
+    elif language == "csharp":
+        project = build_dir / "CPSampleRunner.csproj"
+        source_path = xml.sax.saxutils.escape(str(source.resolve()), {'"': '&quot;'})
+        project.write_text(
+            '<Project Sdk="Microsoft.NET.Sdk">\n'
+            '  <PropertyGroup>\n'
+            '    <OutputType>Exe</OutputType>\n'
+            '    <TargetFramework>net9.0</TargetFramework>\n'
+            '    <ImplicitUsings>enable</ImplicitUsings>\n'
+            '    <Nullable>disable</Nullable>\n'
+            '  </PropertyGroup>\n'
+            '  <ItemGroup>\n'
+            f'    <Compile Include="{source_path}" Link="Program.cs" />\n'
+            '  </ItemGroup>\n'
+            '</Project>\n',
+            encoding="utf-8",
+        )
+        output_dir = build_dir / "out"
+        command = ["dotnet", "build", str(project), "-c", "Release", "-o",
+                   str(output_dir), "--nologo"]
+        run_command = ["dotnet", str(output_dir / "CPSampleRunner.dll")]
+    elif language == "kotlin":
+        jar = build_dir / "solution.jar"
+        command = ["kotlinc", str(source), "-include-runtime", "-d", str(jar)]
+        run_command = ["java", "-jar", str(jar)]
+    elif language == "ruby":
+        return ["ruby", str(source)]
+    elif language == "swift":
+        command = ["swiftc", "-O", str(source), "-o", str(executable)]
         run_command = [str(executable)]
     else:
         raise RuntimeError(f"未対応の言語です: {language}")

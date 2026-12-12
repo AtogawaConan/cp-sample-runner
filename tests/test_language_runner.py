@@ -9,6 +9,8 @@ from language_runner import detect_language
     ("main.c", "c"), ("main.cpp", "cpp"), ("main.py", "python"),
     ("main.js", "javascript"), ("Main.java", "java"),
     ("main.rs", "rust"), ("main.go", "go"),
+    ("Program.cs", "csharp"), ("Main.kt", "kotlin"),
+    ("main.rb", "ruby"), ("main.swift", "swift"),
 ])
 def test_detect_language(filename, language):
     assert detect_language(Path(filename)) == language
