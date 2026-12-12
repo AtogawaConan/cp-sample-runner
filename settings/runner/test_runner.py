@@ -55,7 +55,7 @@ def main() -> int:
 
     language_setting = runner.get("language", "auto")
     manual_dir = runner.get("manual_dir", "testcase/manual")
-    library_dirs = runner.get("library_dirs", ["my_library"])
+    library_dirs = runner.get("library_dirs", [])
 
     if not source.is_file():
         print(f"[ERROR] ソースファイルが見つかりません: {source}")
@@ -64,7 +64,8 @@ def main() -> int:
     try:
         language = detect_language(source, language_setting)
         samples = load_manual_samples(root, manual_dir) if args.manual else fetch_samples(
-            root, load_problem_url(root, args.url), force=args.force
+            root, load_problem_url(root, args.url), force=args.force,
+            sample_dir=runner.get("sample_dir", "testcase/samples")
         )
         with tempfile.TemporaryDirectory(prefix="cp_sample_runner_") as temp:
             command = build_program(language, source, Path(temp), root, library_dirs)
