@@ -599,10 +599,11 @@ cd ~/tools/cp-sample-runner
 git pull --ff-only
 ~~~
 
-次にアンインストールしてから再インストールします。
+次に、取得した最新版のアンインストーラーを使って旧版を削除してから再インストールします。旧版のアンインストーラーでは、古いシェル設定を完全に削除できない場合があるためです。
 
 ~~~bash
-bash ~/.local/share/cp-sample-runner/uninstall.sh
+bash ~/tools/cp-sample-runner/uninstall.sh
+cd ~/tools/cp-sample-runner
 bash install.sh
 ~~~
 
