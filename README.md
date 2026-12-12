@@ -1,323 +1,502 @@
 # CP Sample Runner
 
-競技プログラミング向けのサンプルテスト実行ツールです。AtCoder の公式サンプルや、自分で作成したテストケースを使って、解答プログラムをコンパイル・実行できます。
+競技プログラミングの解答コードを、公式サンプルや自作テストケースでコンパイル・実行するツールです。
 
-**ツール本体と解答用フォルダーは別々に管理できます。** どの作業フォルダーからでも `cp-runner` コマンドを実行でき、設定ファイルでソースコードやライブラリ、テストケースの場所を指定できます。
+この README は、初めて使う人が **インストール → 初期設定 → 公式サンプル実行 → 自作テスト → 日々の利用 → 更新** の順番で進められるように構成しています。
 
-## 目次
+---
 
-- [できること](#できること)
-- [対応環境](#対応環境)
-- [必要なもの](#必要なもの)
-- [インストール](#インストール)
-- [最初の動作確認](#最初の動作確認)
-- [普段の使い方](#普段の使い方)
-- [フォルダー構成と設定](#フォルダー構成と設定)
-- [対応言語と実行環境](#対応言語と実行環境)
-- [トラブルシューティング](#トラブルシューティング)
-- [アンインストール](#アンインストール)
-- [ライセンス](#ライセンス)
+# 0. まず全体像を知ろう
 
-## できること
+CP Sample Runner は「ツール本体」と「問題を解く作業フォルダー」を分けて使います。
 
-- AtCoder の問題URLを登録して公式サンプルを取得・実行
-- 自分で用意した入力・期待出力のペアを実行
-- C++ などのコンパイル型言語は、テストのたびに自動でコンパイル
-- ソースコード、テストケース、自作ライブラリを好きなフォルダー構成で管理
-- ツール本体はユーザー領域にインストールし、各問題の作業フォルダーには設定ファイルだけ置く
+- **ツール本体**：サンプル取得、コンパイル、実行を行うプログラム。一度インストールすれば複数の作業フォルダーで共通利用できます。
+- **作業フォルダー**：自分のソースコード、問題URL、テストケース、設定ファイルを置く場所。
 
-> 注意：サンプルテストがすべて AC でも、提出したプログラムがすべてのテストケースで正解することを保証するものではありません。
+~~~text
+ホームフォルダー
+├── .local/
+│   ├── bin/cp-runner                 ← 実行コマンド
+│   └── share/cp-sample-runner/       ← インストール済みツール本体
+├── tools/
+│   └── cp-sample-runner/             ← GitHubから取得する更新用フォルダー
+└── competitive-programming/
+    ├── atcoder/
+    │   ├── cpsamplerunner.toml       ← この作業フォルダーの設定
+    │   ├── problem_url.txt           ← 現在解いている問題のURL
+    │   ├── practice.cpp              ← 解答コード
+    │   └── testcase/
+    │       ├── samples/              ← 公式サンプル
+    │       └── manual/               ← 自作テストケース
+    └── my_library/                   ← 自作ライブラリ（任意）
+~~~
 
-## 対応環境
+上記は構成例です。既存のフォルダーやファイルをそのまま使えます。設定ファイルで実際の場所を指定してください。
 
-| 環境 | 対応状況 | 備考 |
-|---|---|---|
-| Linux | 対応 | Bash が使えること |
-| Windows 10 / 11 | WSL2 経由を推奨 | Ubuntu などの Linux 環境内にインストール |
-| macOS | 利用可能な想定 | Bash、Python、利用言語の処理系が必要。環境ごとの動作確認は各自で行ってください |
-| Windows のみ（WSL なし） | 未対応 | 現在のインストーラーは Bash / Unix 系環境向けです |
+---
 
-Windows では **WSL2 + Ubuntu** を使ってください。Windows 側の PowerShell ではなく、Ubuntu のターミナルで以下のコマンドを実行します。
+# 1. 利用できる環境と必要なもの
 
-## 必要なもの
+## OS
 
-### 全ユーザー共通
+| OS | 利用方法 |
+|---|---|
+| Linux | Bash ターミナルで利用 |
+| Windows 10 / 11 | WSL2 + Ubuntu などの Linux 環境から利用 |
+| macOS | Bash / Zsh ターミナルで利用できる想定。環境によって追加調整が必要な場合があります |
+| Windows（WSLなし） | 現在のインストーラーでは直接利用できません |
+
+Windows の場合は WSL2 を使用してください。VS Code も WSL に接続したウィンドウで使うことをおすすめします。PowerShell ではなく、Ubuntu のターミナルでコマンドを実行します。
+
+## 全ユーザー共通で必要なもの
 
 - Git
 - Python 3.11 以上
 - Bash
 - インターネット接続（インストール時・公式サンプル取得時）
 
-Python 3.11 以上が必要なのは、設定ファイルの TOML 読み込みに標準ライブラリの `tomllib` を使っているためです。
+バージョン確認：
 
-### 使いたい言語の処理系
-
-使う言語のものだけをインストールしてください。CP Sample Runner 自体にコンパイラや各言語の実行環境は含まれていません。
-
-| 言語 | 必要なもの |
-|---|---|
-| C | GCC（gcc） |
-| C++ | G++（g++） |
-| Python | Python 3 |
-| JavaScript | Node.js |
-| Java | JDK（javac / java） |
-| Rust | Rust（rustc） |
-| Go | Go |
-| C# | .NET 9 SDK |
-| Kotlin | Kotlin compiler（kotlinc）と JDK |
-| Ruby | Ruby |
-| Swift | Swift compiler（swiftc） |
-
-### AtCoder の公式サンプルを取得する場合
-
-公式サンプルの取得には [online-judge-tools](https://github.com/online-judge-tools/online-judge-tools) が必要です。手動テストケースだけを使う場合は必須ではありません。
-
-Python の pipx が使える環境では、次のようにインストールできます。
-
-```bash
-python3 -m pip install --user pipx
-python3 -m pipx ensurepath
-pipx install online-judge-tools
-```
-
-インストール後、ターミナルを開き直してください。ディストリビューションや macOS の設定によって pipx の導入方法が異なる場合は、[pipx の公式手順](https://pipx.pypa.io/stable/installation/)を参照してください。
-
-## インストール
-
-### 1. Git / Python を確認
-
-ターミナルで次を実行します。
-
-```bash
+~~~bash
 git --version
 python3 --version
-```
+~~~
 
-Python が 3.11 未満の場合は、3.11 以上をインストールしてください。
+Python 3.11 以上が必要です。設定ファイルの読み込みに Python 標準ライブラリ tomllib を使用します。
 
-### 2. リポジトリを取得
+## 使用する言語の実行環境
 
-```bash
+ツール自体にコンパイラや言語ランタイムは含まれません。使用する言語のものを別途インストールしてください。
+
+| 言語 | 必要なもの | 拡張子 |
+|---|---|---|
+| C | GCC（gcc） | .c |
+| C++ | G++（g++） | .cpp / .cc / .cxx |
+| Python | Python 3 | .py |
+| JavaScript | Node.js | .js / .mjs |
+| Java | JDK（javac / java） | .java |
+| Rust | Rust（rustc） | .rs |
+| Go | Go | .go |
+| C# | .NET 9 SDK | .cs |
+| Kotlin | kotlinc と JDK | .kt |
+| Ruby | Ruby | .rb |
+| Swift | swiftc | .swift |
+
+例：C++ なら g++ --version で確認できます。
+
+---
+
+# 2. ツールをインストールする
+
+この作業は基本的に最初の1回だけです。
+
+## 2-1. GitHub から取得する
+
+ここではホームフォルダーの tools に置きます。別の場所でも構いません。
+
+~~~bash
+mkdir -p ~/tools
+cd ~/tools
 git clone https://github.com/AtogawaConan/cp-sample-runner.git
 cd cp-sample-runner
-```
+~~~
 
-### 3. インストール
+## 2-2. インストールする
 
-```bash
+~~~bash
 bash install.sh
-```
+~~~
 
-成功すると、次の場所にインストールされます。
+インストーラーは次の場所に配置します。
 
-| 場所 | 役割 |
-|---|---|
-| `~/.local/share/cp-sample-runner/` | ツール本体 |
-| `~/.local/bin/cp-runner` | `cp-runner` コマンド |
+- ~/.local/share/cp-sample-runner/：実際に使うツール本体
+- ~/.local/bin/cp-runner：実行コマンド
 
-`~/.local/bin` が PATH に含まれていない場合は、インストーラーの案内に従って設定します。Bash の場合は次を実行してください。
+~/.local/bin が PATH に含まれていないという案内が出た場合、Bash では次を実行します。
 
-```bash
+~~~bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
-```
+~~~
 
-macOS で Zsh を使っている場合は、`~/.zshrc` に同じ PATH 設定を追加してください。
+macOS で Zsh を使う場合は ~/.zshrc に同じ PATH 設定を追加してください。
 
-### 4. コマンドを確認
+## 2-3. インストールを確認する
 
-```bash
+~~~bash
 cp-runner
-```
+~~~
 
-ヘルプが表示されればインストール完了です。
+使い方が表示されれば成功です。command not found と表示された場合は「トラブルシューティング」を確認してください。
 
-## 最初の動作確認
+---
 
-まず、練習用のフォルダーを作成して移動します。
+# 3. 作業フォルダーを準備する
 
-```bash
-mkdir -p ~/competitive-programming/practice
-cd ~/competitive-programming/practice
-```
+既存の競プロ用フォルダーがある場合は、そこへ移動してください。新しく作る場合の例：
 
-C++ を使う場合：
+~~~bash
+mkdir -p ~/competitive-programming/atcoder
+cd ~/competitive-programming/atcoder
+~~~
 
-```bash
+**以降の cp-runner コマンドは、原則として cpsamplerunner.toml がある作業フォルダー内で実行します。**
+
+## 3-1. 設定ファイルを作成する
+
+C++ の場合：
+
+~~~bash
 cp-runner init cpp
-```
+~~~
 
-`cpsamplerunner.toml` が作成されます。初期設定では `main.cpp` を使います。別のファイル名を使う場合は、後述の設定を変更してください。
+cpsamplerunner.toml が作成されます。初期設定ではソースファイル名が main.cpp です。自分のファイル名に合わせて、次の手順で変更します。
 
-ソースファイル `main.cpp` を作り、次のコードを保存します。
+他の言語の場合は cpp の部分を言語名に変えます。利用できる名前は「対応言語一覧」を参照してください。
 
-```cpp
-#include <iostream>
-using namespace std;
+設定ファイルがすでに存在する場合、init は上書きしません。
 
-int main() {
-    int a, b;
-    cin >> a >> b;
-    cout << a + b << '\n';
-}
-```
+## 3-2. 解答コードを置く
 
-公式サンプルを使う場合は、AtCoder の問題URLを登録します。
+設定ファイルの source に指定した場所へ、解答コードを置きます。例えば practice.cpp を使うなら：
 
-```bash
-cp-runner prob https://atcoder.jp/contests/abc086/tasks/abc086_a
-cp-runner run
-```
+~~~text
+atcoder/
+├── cpsamplerunner.toml
+└── practice.cpp
+~~~
 
-※ 上記は使い方の例です。実際に解く問題のURLに置き換えてください。
+---
 
-## 普段の使い方
+# 4. 設定ファイルを編集する
 
-コマンドは **`cpsamplerunner.toml` がある作業フォルダー内で** 実行します。
+cpsamplerunner.toml は作業フォルダーごとの設定ファイルです。VS Code などのエディターで開いて編集します。
 
-| コマンド | 内容 |
-|---|---|
-| `cp-runner init cpp` | C++ 用の設定ファイルを作成 |
-| `cp-runner init c` | C 用の設定ファイルを作成 |
-| `cp-runner init python` | Python 用の設定ファイルを作成 |
-| `cp-runner init <言語>` | 指定言語の設定ファイルを作成 |
-| `cp-runner prob <問題URL>` | 問題URLを `problem_url.txt` に登録 |
-| `cp-runner run` | 公式サンプルを実行（必要なら取得） |
-| `cp-runner runm` | 手動テストケースを実行 |
-| `cp-runner runf` | 公式サンプルを強制的に再取得して実行 |
+## 4-1. C++ の基本設定例
 
-`run` / `runm` / `runf` は、設定ファイルで指定したソースコードを実行します。
+ソースファイル名が practice.cpp の場合：
 
-## フォルダー構成と設定
-
-フォルダー構成は自由です。例えば、次のように管理できます。
-
-```text
-competitive-programming/
-├── my_library/
-│   └── ...
-├── practice/
-│   ├── cpsamplerunner.toml
-│   ├── problem_url.txt
-│   ├── practice.cpp
-│   └── testcase/
-│       ├── samples/
-│       └── manual/
-│           ├── sample-1.in
-│           └── sample-1.out
-└── cp-sample-runner/    # ツールの開発・更新用リポジトリ。作業フォルダーの中に置く必要はありません
-```
-
-この例で `practice/cpsamplerunner.toml` を次のように設定すると、`practice.cpp` と隣の `my_library/` を使えます。
-
-```toml
+~~~toml
 [runner]
 language = "cpp"
 source = "practice.cpp"
 manual_dir = "testcase/manual"
 sample_dir = "testcase/samples"
-library_dirs = ["../my_library"]
-```
+library_dirs = []
+~~~
 
-### 設定項目
-
-| 項目 | 意味 |
+| 項目 | 役割 |
 |---|---|
-| `language` | 使用言語。対応言語名、または `auto` |
-| `source` | ソースファイルへの作業フォルダーからの相対パス |
-| `manual_dir` | 手動テストケースのフォルダー |
-| `sample_dir` | 公式サンプルを保存するフォルダー |
-| `library_dirs` | C / C++ のインクルード検索先。複数指定可能 |
+| language | 使用する言語 |
+| source | 実行するソースファイル |
+| manual_dir | 自作テストケースを置くフォルダー |
+| sample_dir | 公式サンプルを保存するフォルダー |
+| library_dirs | C / C++ のヘッダー検索先 |
 
-パスは、特に記載がない限り `cpsamplerunner.toml` がある作業フォルダーを基準に指定します。
+パスは、作業フォルダー（cpsamplerunner.toml がある場所）を基準に指定します。
 
-### 手動テストケースの作り方
+## 4-2. ソースファイルがサブフォルダーにある場合
 
-`manual_dir` に、同じ名前の `.in` と `.out` を用意します。
+例えば src/main.cpp の場合、source を src/main.cpp にします。
 
-```text
+~~~toml
+source = "src/main.cpp"
+~~~
+
+## 4-3. 自作ライブラリを使う場合
+
+次の構成で、atcoder から見て1つ上の my_library を参照する例です。
+
+~~~text
+competitive-programming/
+├── my_library/
+└── atcoder/
+    ├── cpsamplerunner.toml
+    └── practice.cpp
+~~~
+
+設定：
+
+~~~toml
+library_dirs = ["../my_library"]
+~~~
+
+複数指定もできます。
+
+~~~toml
+library_dirs = ["../my_library", "../another_library"]
+~~~
+
+library_dirs は C / C++ のインクルード検索先です。指定したフォルダーが存在しないとエラーになります。
+
+---
+
+# 5. AtCoder の公式サンプルを使う
+
+公式サンプルの取得には online-judge-tools が必要です。手動テストだけを使う場合は不要です。
+
+## 5-1. online-judge-tools を準備する
+
+pipx がインストール済みなら：
+
+~~~bash
+pipx install online-judge-tools
+~~~
+
+pipx がない場合は、[pipx の公式インストールガイド](https://pipx.pypa.io/stable/installation/)に従って先にインストールしてください。
+
+確認：
+
+~~~bash
+oj --version
+~~~
+
+バージョンが表示されれば準備完了です。
+
+## 5-2. 解く問題のURLを登録する
+
+作業フォルダーで、AtCoder の問題URLを登録します。
+
+~~~bash
+cp-runner prob https://atcoder.jp/contests/abc342/tasks/abc342_b
+~~~
+
+このURLは problem_url.txt に保存されます。別の問題に移るときは、新しいURLを登録し直します。
+
+## 5-3. 公式サンプルを実行する
+
+~~~bash
+cp-runner run
+~~~
+
+初回は公式サンプルを取得して保存し、プログラムを実行します。2回目以降は保存済みのサンプルを使います。
+
+| 表示 | 意味 |
+|---|---|
+| AC | 出力が期待値と一致 |
+| WA | 出力が期待値と不一致 |
+| RE | プログラムが異常終了 |
+| TLE | 実行時間制限を超過 |
+| COMPILE ERROR | コンパイル失敗 |
+
+WA の場合は実際の出力と期待する出力が表示されます。RE の場合はエラー出力などが表示されます。
+
+出力比較では末尾の改行の違いは無視します。それ以外の行や文字の違いは区別します。
+
+## 5-4. 公式サンプルを再取得する
+
+~~~bash
+cp-runner runf
+~~~
+
+通常の run は保存済みサンプルを再利用します。runf は公式サンプルを強制的に再取得して保存し、そのサンプルを実行します。
+
+---
+
+# 6. 自作テストケースを使う
+
+公式サンプル以外にも、自分で入力と期待する出力を用意してテストできます。
+
+## 6-1. フォルダーを作る
+
+初期設定では testcase/manual を使います。
+
+~~~bash
+mkdir -p testcase/manual
+~~~
+
+## 6-2. 入力と正解出力を作る
+
+1ケースにつき、同じ名前の .in と .out を用意します。
+
+~~~text
 testcase/manual/
 ├── case1.in
 ├── case1.out
 ├── case2.in
 └── case2.out
-```
+~~~
 
-- `.in`：プログラムに入力する内容
-- `.out`：期待する出力
+- .in：プログラムに入力する内容
+- .out：正しいと期待する出力
 
-ペアになったファイルを `runm` で実行します。
+例えば、2つの整数を足すプログラムなら、case1.in は次の内容です。
 
-## 対応言語と実行環境
+~~~text
+2 3
+~~~
 
-`language` に指定できる値：
+case1.out は次の内容です。
 
-`c`, `cpp`, `python`, `javascript`, `java`, `rust`, `go`, `csharp`, `kotlin`, `ruby`, `swift`, `auto`
+~~~text
+5
+~~~
 
-`auto` はソースファイルの拡張子から言語を判定します。例えば `.cpp` は C++、`.py` は Python として扱います。
+.in と .out の名前の前半部分を一致させてください。対応する .out がない .in は警告となり、そのケースは実行されません。
 
-C は C17、C++ は GNU++20 でコンパイルします。C / C++ では AddressSanitizer と UBSan を有効にします。C# は .NET 9 を対象にします。
+## 6-3. 自作テストを実行する
 
-## トラブルシューティング
+~~~bash
+cp-runner runm
+~~~
 
-### `cp-runner: command not found`
+作成した手動テストケースをすべて実行します。ファイル名順に処理されるため、case1、case2 のような名前にすると確認しやすくなります。
 
-`~/.local/bin` が PATH に含まれていない可能性があります。
+---
 
-Bash：
+# 7. 普段使うコマンド
 
-```bash
+| コマンド | 使う場面 | 動作 |
+|---|---|---|
+| cp-runner prob <問題URL> | 解く問題を変える | 問題URLを登録 |
+| cp-runner run | 公式サンプルを確認 | 保存済みサンプルで実行。未取得なら取得 |
+| cp-runner runm | 自作ケースを確認 | 手動テストケースを実行 |
+| cp-runner runf | 公式サンプルを取り直す | 強制再取得して実行 |
+| cp-runner init <言語名> | 新しい作業フォルダーを準備 | 設定ファイルを作成 |
+
+ソースファイルを一時的に指定することもできます。
+
+~~~bash
+cp-runner run practice.cpp
+cp-runner runm practice.cpp
+~~~
+
+実行時間制限は秒単位で変更できます。
+
+~~~bash
+cp-runner run --timeout 5
+~~~
+
+---
+
+# 8. 対応言語一覧
+
+設定ファイルの language に指定できる値：
+
+| 言語 | 設定値 | 実行方法 |
+|---|---|---|
+| C | c | GCC / C17 |
+| C++ | cpp | G++ / GNU++20 |
+| Python | python | python3 |
+| JavaScript | javascript | Node.js |
+| Java | java | javac でコンパイル後 java |
+| Rust | rust | rustc |
+| Go | go | go build |
+| C# | csharp | .NET 9 SDK |
+| Kotlin | kotlin | kotlinc で JAR を作成し Java で実行 |
+| Ruby | ruby | ruby |
+| Swift | swift | swiftc |
+
+language = "auto" とすると、ソースファイルの拡張子から言語を判定します。
+
+~~~toml
+[runner]
+language = "auto"
+source = "main.cpp"
+manual_dir = "testcase/manual"
+sample_dir = "testcase/samples"
+library_dirs = []
+~~~
+
+C は C17、C++ は GNU++20 でコンパイルします。C / C++ では警告オプション、AddressSanitizer、UBSan を有効にします。各言語のコンパイラや実行環境は別途インストールしてください。
+
+---
+
+# 9. トラブルシューティング
+
+## cp-runner: command not found
+
+~/.local/bin が PATH に含まれていない可能性があります。Bash の場合：
+
+~~~bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
-```
+~~~
 
-Zsh：
+Zsh の場合は ~/.zshrc に同じ設定を追加します。
 
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-```
+## Python のバージョンが古い
 
-### Python のバージョンが古い
-
-```bash
+~~~bash
 python3 --version
-```
+~~~
 
-3.11 以上であることを確認してください。複数の Python が入っている場合は、`python3` がどの実行ファイルを指しているかも確認してください。
+Python 3.11 以上が必要です。
 
-### コンパイラや実行コマンドが見つからない
+## oj コマンドが見つからない
 
-利用する言語の処理系がインストールされ、PATH から実行できるか確認してください。例えば C++ なら次を実行します。
+online-judge-tools がインストールされているか、PATH が通っているか確認します。
 
-```bash
+~~~bash
+oj --version
+~~~
+
+手動テストの runm は oj を必要としません。
+
+## ソースファイルが見つからない
+
+cpsamplerunner.toml の source と実際のファイル名・場所が一致しているか確認します。設定ファイルがある作業フォルダーへ移動してから実行してください。
+
+## コンパイラが見つからない
+
+使用する言語の実行環境がインストールされているか確認します。C++ の場合：
+
+~~~bash
 g++ --version
-```
+~~~
 
-### 公式サンプルを取得できない
+## 手動テストが見つからない
 
-- `online-judge-tools` がインストールされているか確認
-- `oj --version` が実行できるか確認
-- 問題URLが正しいか確認
-- ネットワーク接続や AtCoder 側の状態を確認
+manual_dir のフォルダーが存在するか、同じ名前の .in と .out が揃っているか確認します。
 
-手動テストの `runm` は、公式サンプル取得用の `online-judge-tools` を必要としません。
+## COMPILE ERROR が出る
 
-### 設定ファイルが見つからない
+表示されたエラーメッセージを確認します。ソースコードのエラー、コンパイラの未導入、ライブラリのパス間違いなどが考えられます。
 
-`cpsamplerunner.toml` がある作業フォルダーへ移動してからコマンドを実行してください。
+## 公式サンプルを取得できない
 
-## アンインストール
+- 問題URLが正しいか
+- インターネットに接続できるか
+- oj --version が実行できるか
+- 対象サイト・問題が自動取得に対応しているか
 
-コマンドとインストール済みのツール本体を削除する場合：
+を確認してください。自動取得に対応していないサイトでは、自作テストケースを用意して runm を使います。
 
-```bash
+---
+
+# 10. ツールを更新する
+
+インストール時に clone した更新用フォルダーへ移動します。ここでは ~/tools/cp-sample-runner に置いた場合を例にします。
+
+~~~bash
+cd ~/tools/cp-sample-runner
+git pull --ff-only
+bash install.sh
+~~~
+
+最新のツール本体がユーザー領域へコピーされます。各問題の作業フォルダー、設定ファイル、ソースコード、テストケースを移動・削除する必要はありません。
+
+---
+
+# 11. アンインストールする
+
+インストール済みのコマンドとツール本体を削除します。
+
+~~~bash
 rm -f ~/.local/bin/cp-runner
 rm -rf ~/.local/share/cp-sample-runner
-```
+~~~
 
-作業フォルダー内の `cpsamplerunner.toml`、ソースコード、問題URL、テストケースは削除されません。
+GitHub から取得した更新用フォルダーも不要なら、別途削除します。
 
-## ライセンス
+~~~bash
+rm -rf ~/tools/cp-sample-runner
+~~~
+
+作業フォルダー内の設定ファイル、問題URL、ソースコード、テストケースは削除されません。
+
+---
+
+# ライセンス
 
 MIT License
