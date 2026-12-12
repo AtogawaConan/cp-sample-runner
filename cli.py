@@ -15,7 +15,7 @@ def root() -> Path:
 
 def command_init(args: list[str]) -> int:
     language = args[0] if args else "cpp"
-    names = ("cpp", "python", "javascript", "java", "rust", "go", "auto")
+    names = ("c", "cpp", "python", "javascript", "java", "rust", "go", "auto")
     if language not in names:
         print(f"対応言語: {', '.join(names)}")
         return 2
@@ -23,8 +23,8 @@ def command_init(args: list[str]) -> int:
     if path.exists():
         print(f"[ERROR] 設定ファイルが既にあります: {path}")
         return 1
-    source = {"cpp":"main.cpp","python":"main.py","javascript":"main.js",
-              "java":"Main.java","rust":"main.rs","go":"main.go","auto":"main.cpp"}[language]
+    source = {"c":"main.c", "cpp":"main.cpp", "python":"main.py", "javascript":"main.js",
+              "java":"Main.java", "rust":"main.rs", "go":"main.go", "auto":"main.cpp"}[language]
     path.write_text(
         f'# CP Sample Runner configuration\n[runner]\nlanguage = "{language}"\n'
         f'source = "{source}"\nmanual_dir = "testcase/manual"\nlibrary_dirs = ["my_library"]\n',
@@ -75,7 +75,7 @@ def main() -> int:
     }
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
         print("""CP Sample Runner
-  cp-runner init [cpp|python|javascript|java|rust|go|auto]
+  cp-runner init [c|cpp|python|javascript|java|rust|go|auto]
   cp-runner prob <URL>
   cp-runner run [source]
   cp-runner runm [source]
