@@ -27,7 +27,11 @@ write_launcher() {
 #!/usr/bin/env bash
 # CP_SAMPLE_RUNNER_LAUNCHER
 set -euo pipefail
-exec python3 "$APP_DIR/cli.py" "$command" "\$@"
+if [ -n "$command" ]; then
+  exec python3 "$APP_DIR/cli.py" "$command" "\$@"
+else
+  exec python3 "$APP_DIR/cli.py" "\$@"
+fi
 LAUNCHER
   chmod +x "$target"
 }
