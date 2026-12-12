@@ -149,7 +149,8 @@ bash install.sh
 インストーラーは次の場所に配置します。
 
 - ~/.local/share/cp-sample-runner/：実際に使うツール本体
-- ~/.local/bin/cp-runner：実行コマンド
+- ~/.local/bin/cp-runner：すべての機能を呼び出す本体コマンド
+- ~/.local/bin/run / runm / runf / prob：普段使う短いコマンド
 
 ~/.local/bin が PATH に含まれていないという案内が出た場合、Bash では次を実行します。
 
@@ -166,7 +167,7 @@ macOS で Zsh を使う場合は ~/.zshrc に同じ PATH 設定を追加して�
 cp-runner
 ~~~
 
-使い方が表示されれば成功です。command not found と表示された場合は「トラブルシューティング」を確認してください。
+使い方が表示されれば成功です。インストール後は、公式サンプルを run、自作テストを runm、公式サンプルの再取得を runf、問題URLの登録を prob で実行できます。初回はターミナルを開き直すか、Bash なら source ~/.bashrc、Zsh なら source ~/.zshrc を実行してください。
 
 ---
 
@@ -179,7 +180,7 @@ mkdir -p ~/competitive-programming/atcoder
 cd ~/competitive-programming/atcoder
 ~~~
 
-**以降の cp-runner コマンドは、原則として cpsamplerunner.toml がある作業フォルダー内で実行します。**
+**以降の run / runm / runf / prob コマンドは、cpsamplerunner.toml がある作業フォルダー内で実行します。**
 
 ## 3-1. 設定ファイルを作成する
 
@@ -297,7 +298,7 @@ oj --version
 作業フォルダーで、AtCoder の問題URLを登録します。
 
 ~~~bash
-cp-runner prob https://atcoder.jp/contests/abc342/tasks/abc342_b
+prob https://atcoder.jp/contests/abc342/tasks/abc342_b
 ~~~
 
 このURLは problem_url.txt に保存されます。別の問題に移るときは、新しいURLを登録し直します。
@@ -305,7 +306,7 @@ cp-runner prob https://atcoder.jp/contests/abc342/tasks/abc342_b
 ## 5-3. 公式サンプルを実行する
 
 ~~~bash
-cp-runner run
+run
 ~~~
 
 初回は公式サンプルを取得して保存し、プログラムを実行します。2回目以降は保存済みのサンプルを使います。
@@ -325,7 +326,7 @@ WA の場合は実際の出力と期待する出力が表示されます。RE �
 ## 5-4. 公式サンプルを再取得する
 
 ~~~bash
-cp-runner runf
+runf
 ~~~
 
 通常の run は保存済みサンプルを再利用します。runf は公式サンプルを強制的に再取得して保存し、そのサンプルを実行します。
@@ -376,7 +377,7 @@ case1.out は次の内容です。
 ## 6-3. 自作テストを実行する
 
 ~~~bash
-cp-runner runm
+runm
 ~~~
 
 作成した手動テストケースをすべて実行します。ファイル名順に処理されるため、case1、case2 のような名前にすると確認しやすくなります。
@@ -387,23 +388,23 @@ cp-runner runm
 
 | コマンド | 使う場面 | 動作 |
 |---|---|---|
-| cp-runner prob URL | 解く問題を変える | 問題URLを登録 |
-| cp-runner run | 公式サンプルを確認 | 保存済みサンプルで実行。未取得なら取得 |
-| cp-runner runm | 自作ケースを確認 | 手動テストケースを実行 |
-| cp-runner runf | 公式サンプルを取り直す | 強制再取得して実行 |
+| prob URL | 解く問題を変える | 問題URLを登録 |
+| run | 公式サンプルを確認 | 保存済みサンプルで実行。未取得なら取得 |
+| runm | 自作ケースを確認 | 手動テストケースを実行 |
+| runf | 公式サンプルを取り直す | 強制再取得して実行 |
 | cp-runner init LANGUAGE | 新しい作業フォルダーを準備 | 設定ファイルを作成 |
 
 ソースファイルを一時的に指定することもできます。
 
 ~~~bash
-cp-runner run practice.cpp
-cp-runner runm practice.cpp
+run practice.cpp
+runm practice.cpp
 ~~~
 
 実行時間制限は秒単位で変更できます。
 
 ~~~bash
-cp-runner run --timeout 5
+run --timeout 5
 ~~~
 
 ---
@@ -443,7 +444,24 @@ C は C17、C++ は GNU++20 でコンパイルします。C / C++ では警告�
 
 # 9. トラブルシューティング
 
-## cp-runner: command not found
+## run と入力しても古いコマンドが動く / cp-runner run しか動かない
+
+以前の AtCoder 用に作った run 関数や alias が、新しい run コマンドより優先されている可能性があります。最新版の install.sh は Bash / Zsh の設定ファイルにある古い run / runm / runf / prob の alias・関数を解除する設定を追加します。更新後、次を実行してください。
+
+~~~bash
+source ~/.bashrc
+~~~
+
+Zsh の場合は source ~/.zshrc です。その後、どの run が呼び出されるか確認します。
+
+~~~bash
+type -a run
+which run
+~~~
+
+~/.local/bin/run が表示されれば新しいコマンドです。まだ別の場所が表示される場合は、その場所にある古い run を確認して削除してください。
+
+## cp-runner: command not found / run: command not found
 
 ~/.local/bin が PATH に含まれていない可能性があります。Bash の場合：
 
@@ -452,7 +470,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 ~~~
 
-Zsh の場合は ~/.zshrc に同じ設定を追加します。
+Zsh の場合は ~/.zshrc に同じ設定を追加します。インストール後にターミナルを開き直す方法でも反映できます。
 
 ## Python のバージョンが古い
 
