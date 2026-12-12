@@ -4,9 +4,8 @@ set -euo pipefail
 BIN="$HOME/.local/bin"
 
 # Remove only CP Sample Runner launchers.
-# The marker identifies current launchers. The second check supports legacy
-# launchers created by older releases that pointed at the old CPSampleRunner
-# installation directory and did not contain the marker.
+# The marker identifies current launchers. The second check supports the
+# known legacy launcher path used by older releases.
 for cmd in cp-runner prob run runm runf; do
   target="$BIN/$cmd"
   [[ -f "$target" ]] || continue
@@ -22,25 +21,36 @@ for cmd in cp-runner prob run runm runf; do
   fi
 done
 
-# Remove only the explicitly managed block from shell startup files.
+# Remove only explicitly managed blocks. Support both the current marker and
+# the older marker used by previous installations.
 for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
-  if [[ -f "$rc" ]]; then
-    python3 - "$rc" <<'PY'
+  [[ -f "$rc" ]] || continue
+  python3 - "$rc" <<'PY'
 from pathlib import Path
 import sys
 
 path = Path(sys.argv[1])
 content = path.read_text(encoding="utf-8")
-begin = "# >>> CP Sample Runner commands >>>"
-end = "# <<< CP Sample Runner commands <<<"
+marker_pairs = (
+    ("# >>> CP Sample Runner commands >>>", "# <<< CP Sample Runner commands <<<"),
+    ("# >>> CP Sample Runner >>>", "# <<< CP Sample Runner <<<"),
+)
 
-if begin in content and end in content:
-    before, rest = content.split(begin, 1)
-    managed, after = rest.split(end, 1)
-    path.write_text(before.rstrip() + "\n" + after.lstrip("\n"), encoding="utf-8")
+changed = False
+for begin, end in marker_pairs:
+    while begin in content:
+        before, rest = content.split(begin, 1)
+        if end not in rest:
+            print(f"[WARN] {path}: 管理ブロックの終了マーカーがないため、残しました。")
+            break
+        _, after = rest.split(end, 1)
+        content = before.rstrip() + "\n" + after.lstrip("\n")
+        changed = True
+
+if changed:
+    path.write_text(content, encoding="utf-8")
     print(f"[OK] {path} の CP Sample Runner 管理ブロックを削除しました。")
 PY
-  fi
 done
 
 APP_DIR="$HOME/.local/share/cp-sample-runner"
