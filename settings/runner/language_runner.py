@@ -69,17 +69,17 @@ def build_program(language: str, source: Path, build_dir: Path,
         project = build_dir / "CPSampleRunner.csproj"
         source_path = xml.sax.saxutils.escape(str(source.resolve()), {'"': '&quot;'})
         project.write_text(
-            '<Project Sdk="Microsoft.NET.Sdk">\\n'
-            '  <PropertyGroup>\\n'
-            '    <OutputType>Exe</OutputType>\\n'
-            '    <TargetFramework>net9.0</TargetFramework>\\n'
-            '    <ImplicitUsings>enable</ImplicitUsings>\\n'
-            '    <Nullable>disable</Nullable>\\n'
-            '  </PropertyGroup>\\n'
-            '  <ItemGroup>\\n'
-            f'    <Compile Include="{source_path}" Link="Program.cs" />\\n'
-            '  </ItemGroup>\\n'
-            '</Project>\\n',
+            '<Project Sdk="Microsoft.NET.Sdk">\n'
+            '  <PropertyGroup>\n'
+            '    <OutputType>Exe</OutputType>\n'
+            '    <TargetFramework>net9.0</TargetFramework>\n'
+            '    <ImplicitUsings>enable</ImplicitUsings>\n'
+            '    <Nullable>disable</Nullable>\n'
+            '  </PropertyGroup>\n'
+            '  <ItemGroup>\n'
+            f'    <Compile Include="{source_path}" Link="Program.cs" />\n'
+            '  </ItemGroup>\n'
+            '</Project>\n',
             encoding="utf-8",
         )
         output_dir = build_dir / "out"
