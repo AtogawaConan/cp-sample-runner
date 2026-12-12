@@ -51,8 +51,8 @@ jobs:
           sample_dir = "tests/official-cache"
           library_dirs = []
           TOML
-          printf '2 3\\n' > tests/custom/sample-1.in
-          printf '5\\n' > tests/custom/sample-1.out
+          printf '2 3\n' > tests/custom/sample-1.in
+          printf '5\n' > tests/custom/sample-1.out
           cp-runner runm
 
       - name: Test C backend
@@ -69,7 +69,7 @@ jobs:
           #include <stdio.h>
           #include "value.h"
           int answer(void) { return 42; }
-          int main(void) { printf("%d\\n", answer()); return 0; }
+          int main(void) { printf("%d\n", answer()); return 0; }
           C
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
@@ -78,8 +78,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = ["include"]
           TOML
-          printf '\\n' > cases/sample-1.in
-          printf '42\\n' > cases/sample-1.out
+          printf '\n' > cases/sample-1.in
+          printf '42\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test C++ backend and configured library path
@@ -93,7 +93,7 @@ jobs:
           cat > src/main.cpp <<'CPP'
           #include <iostream>
           #include "value.hpp"
-          int main() { std::cout << answer() << '\\n'; }
+          int main() { std::cout << answer() << '\n'; }
           CPP
           cat > cpsamplerunner.toml <<'TOML'
           [runner]
@@ -102,8 +102,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = ["include"]
           TOML
-          printf '\\n' > cases/sample-1.in
-          printf '42\\n' > cases/sample-1.out
+          printf '\n' > cases/sample-1.in
+          printf '42\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test C# backend
@@ -122,8 +122,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test Kotlin backend
@@ -143,8 +143,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test Ruby backend
@@ -162,8 +162,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           cp-runner runm
 
       - name: Test Swift backend
@@ -181,6 +181,6 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           cp-runner runm
