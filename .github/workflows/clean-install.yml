@@ -27,6 +27,9 @@ jobs:
           sudo apt-get install -y git python3 python3-pip gcc g++ ruby kotlin
           python3 -m pip install --break-system-packages pytest online-judge-tools
 
+      - name: Check shell scripts
+        run: bash -n install.sh uninstall.sh scripts/*
+
       - name: Run unit tests
         run: PYTHONPATH=settings/runner python3 -m pytest -q
 
@@ -53,7 +56,9 @@ jobs:
           TOML
           printf '2 3\n' > tests/custom/sample-1.in
           printf '5\n' > tests/custom/sample-1.out
-          cp-runner runm
+          runm
+          type -a run
+          cp-runner --help
 
       - name: Test C backend
         run: |
@@ -80,7 +85,7 @@ jobs:
           TOML
           printf '\n' > cases/sample-1.in
           printf '42\n' > cases/sample-1.out
-          cp-runner runm
+          runm
 
       - name: Test C++ backend and configured library path
         run: |
@@ -104,7 +109,7 @@ jobs:
           TOML
           printf '\n' > cases/sample-1.in
           printf '42\n' > cases/sample-1.out
-          cp-runner runm
+          runm
 
       - name: Test C# backend
         run: |
@@ -124,7 +129,7 @@ jobs:
           TOML
           printf '2 3\n' > cases/sample-1.in
           printf '5\n' > cases/sample-1.out
-          cp-runner runm
+          runm
 
       - name: Test Kotlin backend
         run: |
@@ -145,7 +150,7 @@ jobs:
           TOML
           printf '2 3\n' > cases/sample-1.in
           printf '5\n' > cases/sample-1.out
-          cp-runner runm
+          runm
 
       - name: Test Ruby backend
         run: |
@@ -164,7 +169,7 @@ jobs:
           TOML
           printf '2 3\n' > cases/sample-1.in
           printf '5\n' > cases/sample-1.out
-          cp-runner runm
+          runm
 
       - name: Test Swift backend
         run: |
@@ -183,4 +188,4 @@ jobs:
           TOML
           printf '2 3\n' > cases/sample-1.in
           printf '5\n' > cases/sample-1.out
-          cp-runner runm
+          runm
