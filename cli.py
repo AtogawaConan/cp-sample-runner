@@ -31,8 +31,8 @@ def command_init(args: list[str]) -> int:
         "ruby": "main.rb", "swift": "main.swift", "auto": "main.cpp",
     }[language]
     path.write_text(
-        f'# CP Sample Runner configuration\\n[runner]\\nlanguage = "{language}"\\n'
-        f'source = "{source}"\\nmanual_dir = "testcase/manual"\\nlibrary_dirs = []\\n',
+        f'# CP Sample Runner configuration\n[runner]\nlanguage = "{language}"\n'
+        f'source = "{source}"\nmanual_dir = "testcase/manual"\nlibrary_dirs = []\n',
         encoding="utf-8",
     )
     print(f"[OK] 設定ファイルを作成しました: {path}")
@@ -49,7 +49,7 @@ def command_prob(args: list[str]) -> int:
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         print("[ERROR] 正しい http:// または https:// のURLを指定してください。")
         return 2
-    (root() / "problem_url.txt").write_text(url + "\\n", encoding="utf-8")
+    (root() / "problem_url.txt").write_text(url + "\n", encoding="utf-8")
     print(f"[OK] 問題URLを登録しました: {url}")
     return 0
 
