@@ -23,6 +23,7 @@ jobs:
       - name: Install globally and test Python workspace
         run: |
           bash install.sh
+          export PATH="$HOME/.local/bin:$PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           mkdir -p "$RUNNER_TEMP/python-project/tests/custom"
           cd "$RUNNER_TEMP/python-project"
