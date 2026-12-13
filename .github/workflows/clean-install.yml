@@ -157,8 +157,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           runm
 
       - name: Test Rust backend
@@ -181,8 +181,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           runm
 
       - name: Test Go backend
@@ -205,8 +205,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           runm
 
       - name: Test C# backend
