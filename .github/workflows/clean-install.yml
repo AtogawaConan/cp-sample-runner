@@ -24,7 +24,7 @@ jobs:
       - name: Install system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y git python3 python3-pip gcc g++ ruby kotlin
+          sudo apt-get install -y git python3 python3-pip gcc g++ ruby kotlin nodejs default-jdk rustc golang-go
           python3 -m pip install --break-system-packages pytest online-judge-tools
 
       - name: Check shell scripts
@@ -117,6 +117,98 @@ jobs:
           printf '42\n' > cases/sample-1.out
           runm
 
+      - name: Test JavaScript backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/javascript-project/cases"
+          cd "$RUNNER_TEMP/javascript-project"
+          cat > main.js <<'JS'
+          const fs = require('fs');
+          const [a, b] = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);
+          console.log(a + b);
+          JS
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "javascript"
+          source = "main.js"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          runm
+
+      - name: Test Java backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/java-project/cases"
+          cd "$RUNNER_TEMP/java-project"
+          cat > Main.java <<'JAVA'
+          import java.util.Scanner;
+          public class Main {
+              public static void main(String[] args) {
+                  Scanner sc = new Scanner(System.in);
+                  System.out.println(sc.nextInt() + sc.nextInt());
+              }
+          }
+          JAVA
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "java"
+          source = "Main.java"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          runm
+
+      - name: Test Rust backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/rust-project/cases"
+          cd "$RUNNER_TEMP/rust-project"
+          cat > main.rs <<'RS'
+          use std::io::{self, Read};
+          fn main() {
+              let mut input = String::new();
+              io::stdin().read_to_string(&mut input).unwrap();
+              let mut values = input.split_whitespace().map(|x| x.parse::<i64>().unwrap());
+              println!("{}", values.next().unwrap() + values.next().unwrap());
+          }
+          RS
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "rust"
+          source = "main.rs"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          runm
+
+      - name: Test Go backend
+        run: |
+          mkdir -p "$RUNNER_TEMP/go-project/cases"
+          cd "$RUNNER_TEMP/go-project"
+          cat > main.go <<'GO'
+          package main
+          import "fmt"
+          func main() {
+              var a, b int
+              fmt.Scan(&a, &b)
+              fmt.Println(a + b)
+          }
+          GO
+          cat > cpsamplerunner.toml <<'TOML'
+          [runner]
+          language = "go"
+          source = "main.go"
+          manual_dir = "cases"
+          library_dirs = []
+          TOML
+          printf '2 3\\n' > cases/sample-1.in
+          printf '5\\n' > cases/sample-1.out
+          runm
+
       - name: Test C# backend
         run: |
           mkdir -p "$RUNNER_TEMP/csharp-project/cases"
@@ -135,7 +227,7 @@ jobs:
           TOML
           printf '2 3\n' > cases/sample-1.in
           printf '5\n' > cases/sample-1.out
-          runm
+          runm --timeout 30
 
       - name: Test Kotlin backend
         run: |
