@@ -446,7 +446,7 @@ C は C17、C++ は GNU++20 でコンパイルします。C / C++ では警告�
 
 ## run と入力しても古いコマンドが動く / cp-runner run しか動かない
 
-以前の AtCoder 用に作った run 関数や alias が、新しい run コマンドより優先されている可能性があります。最新版の install.sh は Bash / Zsh の設定ファイルにある古い run / runm / runf / prob の alias・関数を解除する設定を追加します。更新後、次を実行してください。
+以前の AtCoder 用に作った run 関数や alias が、新しい run コマンドより優先されている可能性があります。最新版の install.sh は Bash / Zsh の設定ファイルにある古い run / runm / runf / prob の alias・関数だけを解除します。showcache / listcache / deletecache など他の関数は変更しません。更新後、次を実行してください。
 
 ~~~bash
 source ~/.bashrc
@@ -569,6 +569,25 @@ chmod +x ~/.local/bin/cp-runner ~/.local/bin/run ~/.local/bin/runm ~/.local/bin/
 - 対象サイト・問題が自動取得に対応しているか
 
 を確認してください。自動取得に対応していないサイトでは、自作テストケースを用意して runm を使います。
+
+---
+
+# 10. 以前のフォルダー構成から移行する（必要な場合のみ）
+
+以前のプロジェクトに `sr/pr.cpp`、`my_library/`、`settings/manual_samples/` がある場合は、移行スクリプトを利用できます。**コピー元と移行先を明示する必要があり、コピー元は削除されません。**
+
+例として、旧プロジェクトが `~/competitiveprograming/AtCoder-project-complete`、新しい作業場所の親が `~/competitiveprograming` の場合：
+
+~~~bash
+cd ~/tools/cp-sample-runner
+bash scripts/migrate_workspace.sh \
+  ~/competitiveprograming/AtCoder-project-complete \
+  ~/competitiveprograming
+~~~
+
+必要に応じて、3番目の引数に `sr/pr.cpp` があるフォルダーを指定できます。移行先の既存ファイルは上書きしません。`.gitignore` に必要な2項目を追加しますが、既存の内容は保持します。
+
+移行後は `~/competitiveprograming/atcoder` の `cpsamplerunner.toml` を確認し、`source = "practice.cpp"`、`library_dirs = ["../my_library"]` など実際の構成に合わせて設定してください。
 
 ---
 
