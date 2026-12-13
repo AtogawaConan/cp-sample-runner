@@ -116,7 +116,7 @@ macOS は利用できる想定ですが、すべてのバージョン・構成�
 | Java | JDK（javac / java） | .java |
 | Rust | Rust（rustc） | .rs |
 | Go | Go | .go |
-| C# | .NET 9 SDK | .cs |
+| C# | .NET 10 SDK | .cs |
 | Kotlin | kotlinc と JDK | .kt |
 | Ruby | Ruby | .rb |
 | Swift | swiftc | .swift |
@@ -422,7 +422,7 @@ run --timeout 5
 | Java | java | javac でコンパイル後 java |
 | Rust | rust | rustc |
 | Go | go | go build |
-| C# | csharp | .NET 9 SDK |
+| C# | csharp | .NET 10 SDK |
 | Kotlin | kotlin | kotlinc で JAR を作成し Java で実行 |
 | Ruby | ruby | ruby |
 | Swift | swift | swiftc |
