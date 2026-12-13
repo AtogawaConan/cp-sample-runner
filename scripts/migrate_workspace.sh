@@ -3,8 +3,8 @@ set -euo pipefail
 
 TOOL_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST_ROOT="$(cd "$TOOL_ROOT/.." && pwd)"
-SOURCE_LIBRARY_ROOT="\${1:-$TOOL_ROOT}"
-SOURCE_CODE_ROOT="\${2:-$SOURCE_LIBRARY_ROOT}"
+SOURCE_LIBRARY_ROOT="${1:-$TOOL_ROOT}"
+SOURCE_CODE_ROOT="${2:-$SOURCE_LIBRARY_ROOT}"
 
 mkdir -p "$DEST_ROOT/atcoder/testcase/manual" "$DEST_ROOT/my_library"
 
