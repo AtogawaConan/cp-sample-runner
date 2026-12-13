@@ -42,7 +42,7 @@ fi
 GITIGNORE="$DEST_ROOT/atcoder/.gitignore"
 touch "$GITIGNORE"
 for pattern in problem_url.txt testcase/samples/; do
-  grep -Fxq "$pattern" "$GITIGNORE" || printf '%s\\n' "$pattern" >> "$GITIGNORE"
+  grep -Fxq "$pattern" "$GITIGNORE" || printf '%s\n' "$pattern" >> "$GITIGNORE"
 done
 
 echo
