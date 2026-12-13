@@ -70,7 +70,7 @@ while begin in content:
             "ファイルを変更せず停止しました。"
         )
     _, after = rest.split(finish, 1)
-    content = before.rstrip() + "\\n" + after.lstrip("\\n")
+    content = before.rstrip() + "\n" + after.lstrip("\n")
 
 managed = """# >>> CP Sample Runner commands >>>
 for _cp_cmd in prob run runm runf; do
@@ -81,7 +81,7 @@ unset _cp_cmd
 export PATH="$HOME/.local/bin:$PATH"
 # <<< CP Sample Runner commands <<<"""
 
-content = content.rstrip() + "\\n\\n" + managed + "\\n"
+content = content.rstrip() + "\n\n" + managed + "\n"
 path.write_text(content, encoding="utf-8")
 PY
 fi
