@@ -39,8 +39,18 @@ jobs:
       - name: Install globally and test Python workspace
         run: |
           for cmd in prob run runm runf showcache listcache deletecache; do
-            printf '%s() { :; }\n' "$cmd" >> "$HOME/.bashrc"
+            printf '%s() { :; }\\n' "$cmd" >> "$HOME/.bashrc"
           done
+          cat >> "$HOME/.bashrc" <<'RC'
+          # >>> CP Sample Runner commands >>>
+          for _cp_cmd in prob run runm runf showcache listcache deletecache; do
+            unalias "$_cp_cmd" 2>/dev/null || true
+            unset -f "$_cp_cmd" 2>/dev/null || true
+          done
+          unset _cp_cmd
+          export PATH="$HOME/.local/bin:$PATH"
+          # <<< CP Sample Runner commands <<<
+          RC
           bash install.sh
           bash -ic 'for cmd in prob run runm runf; do if declare -F "$cmd" >/dev/null; then echo "function shadow remains: $cmd"; exit 1; fi; done; for cmd in showcache listcache deletecache; do declare -F "$cmd" >/dev/null || { echo "user helper was removed: $cmd"; exit 1; }; done' 2>/dev/null
           export PATH="$HOME/.local/bin:$PATH"
