@@ -123,7 +123,7 @@ jobs:
           cd "$RUNNER_TEMP/javascript-project"
           cat > main.js <<'JS'
           const fs = require('fs');
-          const [a, b] = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);
+          const [a, b] = fs.readFileSync(0, 'utf8').trim().split(' ').map(Number);
           console.log(a + b);
           JS
           cat > cpsamplerunner.toml <<'TOML'
@@ -133,8 +133,8 @@ jobs:
           manual_dir = "cases"
           library_dirs = []
           TOML
-          printf '2 3\\n' > cases/sample-1.in
-          printf '5\\n' > cases/sample-1.out
+          printf '2 3\n' > cases/sample-1.in
+          printf '5\n' > cases/sample-1.out
           runm --timeout 30
 
       - name: Test Java backend
