@@ -51,21 +51,40 @@ esac
 
 if [ -n "$RC_FILE" ]; then
   touch "$RC_FILE"
-  if ! grep -q "# >>> CP Sample Runner commands >>>" "$RC_FILE"; then
-    cat >> "$RC_FILE" <<'RC'
+  # Replace only our own managed block. Keep all user settings and functions
+  # outside it, and never unset unrelated cache helper commands.
+  python3 - "$RC_FILE" <<'PY'
+from pathlib import Path
+import sys
 
-# >>> CP Sample Runner commands >>>
-for _cp_cmd in prob run runm runf showcache listcache deletecache; do
+path = Path(sys.argv[1])
+content = path.read_text(encoding="utf-8")
+begin = "# >>> CP Sample Runner commands >>>"
+finish = "# <<< CP Sample Runner commands <<<"
+
+while begin in content:
+    before, rest = content.split(begin, 1)
+    if finish not in rest:
+        raise SystemExit(
+            f"[ERROR] {path}: CP Sample Runner 管理ブロックの終了マーカーがありません。"
+            "ファイルを変更せず停止しました。"
+        )
+    _, after = rest.split(finish, 1)
+    content = before.rstrip() + "\\n" + after.lstrip("\\n")
+
+managed = """# >>> CP Sample Runner commands >>>
+for _cp_cmd in prob run runm runf; do
   unalias "$_cp_cmd" 2>/dev/null || true
   unset -f "$_cp_cmd" 2>/dev/null || true
 done
 unset _cp_cmd
 export PATH="$HOME/.local/bin:$PATH"
-# <<< CP Sample Runner commands <<<
-RC
-  fi
-fi
+# <<< CP Sample Runner commands <<<"""
 
+content = content.rstrip() + "\\n\\n" + managed + "\\n"
+path.write_text(content, encoding="utf-8")
+PY
+fi
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) echo "現在のターミナルにも PATH を反映するには: export PATH=\"$BIN_DIR:\$PATH\"" ;;
