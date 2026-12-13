@@ -72,7 +72,7 @@ def build_program(language: str, source: Path, build_dir: Path,
             '<Project Sdk="Microsoft.NET.Sdk">\n'
             '  <PropertyGroup>\n'
             '    <OutputType>Exe</OutputType>\n'
-            '    <TargetFramework>net9.0</TargetFramework>\n'
+            '    <TargetFramework>net10.0</TargetFramework>\n'
             '    <ImplicitUsings>enable</ImplicitUsings>\n'
             '    <Nullable>disable</Nullable>\n'
             '  </PropertyGroup>\n'
