@@ -29,7 +29,8 @@ jobs:
 
       - name: Check shell scripts
         run: |
-          bash -n install.sh uninstall.sh scripts/* tests/test_uninstall.sh
+          bash -n install.sh uninstall.sh scripts/* tests/*.sh
+          bash tests/test_install.sh
           bash tests/test_uninstall.sh
           bash tests/test_migrate_workspace.sh
 

@@ -17,7 +17,7 @@ SOURCE_CODE_ROOT="$(cd "$SOURCE_CODE_ROOT" && pwd)"
 mkdir -p "$DEST_ROOT/atcoder/testcase/manual" "$DEST_ROOT/my_library"
 
 if [[ -d "$SOURCE_LIBRARY_ROOT/my_library" ]]; then
-  cp -an "$SOURCE_LIBRARY_ROOT/my_library/." "$DEST_ROOT/my_library/"
+  cp -a --update=none "$SOURCE_LIBRARY_ROOT/my_library/." "$DEST_ROOT/my_library/"
   echo "[OK] my_library をコピーしました（既存ファイルは上書きしていません）。"
 else
   echo "[INFO] コピー元に my_library はありません: $SOURCE_LIBRARY_ROOT"
@@ -35,12 +35,18 @@ else
 fi
 
 if [[ -d "$SOURCE_LIBRARY_ROOT/settings/manual_samples" ]]; then
-  cp -an "$SOURCE_LIBRARY_ROOT/settings/manual_samples/." "$DEST_ROOT/atcoder/testcase/manual/"
+  cp -a --update=none "$SOURCE_LIBRARY_ROOT/settings/manual_samples/." "$DEST_ROOT/atcoder/testcase/manual/"
   echo "[OK] 手動テストケースをコピーしました。"
 fi
 
 GITIGNORE="$DEST_ROOT/atcoder/.gitignore"
 touch "$GITIGNORE"
+
+# Ensure appended patterns start on a new line.
+if [[ -s "$GITIGNORE" && -n "$(tail -c 1 "$GITIGNORE")" ]]; then
+  printf '\n' >> "$GITIGNORE"
+fi
+
 for pattern in problem_url.txt testcase/samples/; do
   grep -Fxq "$pattern" "$GITIGNORE" || printf '%s\n' "$pattern" >> "$GITIGNORE"
 done
