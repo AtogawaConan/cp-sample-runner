@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TOOL_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST_ROOT="$(cd "$TOOL_ROOT/.." && pwd)"
-SOURCE_LIBRARY_ROOT="${1:-$TOOL_ROOT}"
-SOURCE_CODE_ROOT="${2:-$SOURCE_LIBRARY_ROOT}"
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+  echo "使い方: bash scripts/migrate_workspace.sh SOURCE_ROOT DEST_ROOT [CODE_ROOT]" >&2
+  echo "SOURCE_ROOT: my_library/ と settings/manual_samples/ がある旧フォルダー" >&2
+  echo "DEST_ROOT: atcoder/ と my_library/ を作成する親フォルダー" >&2
+  echo "CODE_ROOT: sr/pr.cpp があるフォルダー（省略時は SOURCE_ROOT）" >&2
+  exit 2
+fi
+
+SOURCE_LIBRARY_ROOT="$(cd "$1" && pwd)"
+DEST_ROOT="$2"
+SOURCE_CODE_ROOT="${3:-$SOURCE_LIBRARY_ROOT}"
+SOURCE_CODE_ROOT="$(cd "$SOURCE_CODE_ROOT" && pwd)"
 
 mkdir -p "$DEST_ROOT/atcoder/testcase/manual" "$DEST_ROOT/my_library"
 
@@ -31,12 +39,12 @@ if [[ -d "$SOURCE_LIBRARY_ROOT/settings/manual_samples" ]]; then
   echo "[OK] 手動テストケースをコピーしました。"
 fi
 
-cat > "$DEST_ROOT/atcoder/.gitignore" <<'EOF'
-problem_url.txt
-testcase/samples/
-EOF
+GITIGNORE="$DEST_ROOT/atcoder/.gitignore"
+touch "$GITIGNORE"
+for pattern in problem_url.txt testcase/samples/; do
+  grep -Fxq "$pattern" "$GITIGNORE" || printf '%s\\n' "$pattern" >> "$GITIGNORE"
+done
 
 echo
-echo "[完了] 移行先: $DEST_ROOT"
-echo "次は cd \"$DEST_ROOT/atcoder\" して run を試してください。"
+echo "[完了] 移行先: $DEST_ROOT/atcoder"
 echo "コピー元のフォルダーは削除していません。動作確認後に整理してください。"
