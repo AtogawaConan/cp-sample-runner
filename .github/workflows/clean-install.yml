@@ -135,7 +135,7 @@ jobs:
           TOML
           printf '2 3\\n' > cases/sample-1.in
           printf '5\\n' > cases/sample-1.out
-          runm
+          runm --timeout 30
 
       - name: Test Java backend
         run: |
