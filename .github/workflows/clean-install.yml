@@ -38,9 +38,15 @@ jobs:
 
       - name: Install globally and test Python workspace
         run: |
-          for cmd in prob run runm runf showcache listcache deletecache; do
-            printf '%s() { :; }\\n' "$cmd" >> "$HOME/.bashrc"
-          done
+          cat >> "$HOME/.bashrc" <<'RC'
+          prob() { :; }
+          run() { :; }
+          runm() { :; }
+          runf() { :; }
+          showcache() { :; }
+          listcache() { :; }
+          deletecache() { :; }
+          RC
           cat >> "$HOME/.bashrc" <<'RC'
           # >>> CP Sample Runner commands >>>
           for _cp_cmd in prob run runm runf showcache listcache deletecache; do
